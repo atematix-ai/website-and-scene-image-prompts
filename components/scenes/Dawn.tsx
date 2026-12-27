@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { company, type SiteCopy } from "@/content/site";
 import { plates } from "@/content/scenes";
 import { hot } from "@/lib/hot";
 import { Stage } from "../Stage";
+import { Track } from "../Track";
+import { Fog, Glow } from "./Ambient";
 
 const { desktop: D, mobile: M } = plates.dawn;
 
@@ -45,8 +47,23 @@ export function Dawn({ t }: { t: SiteCopy }) {
   };
 
   return (
-    <footer id="contact" className="scene scene-contact" data-scene="contact" aria-labelledby="contact-title">
-      <Stage plate="footer-dawn" focus={{ x: 0.5, y: 0.5 }} mobileFocus={{ x: 0.5, y: 0.5 }}>
+    <Track as="footer" id="contact" scene="contact" len={1.7} into="dawn" labelledBy="contact-title">
+      <Stage
+        plate="footer-dawn"
+        focus={{ x: 0.5, y: 0.5 }}
+        mobileFocus={{ x: 0.5, y: 0.5 }}
+        fx={
+          <>
+            <span
+              className="dawn-glow"
+              style={{ "--hy": D.ring[1], "--mhy": M.ring[1] } as CSSProperties}
+              aria-hidden="true"
+            />
+            <Fog top={0.42} tone="warm" />
+            <Glow at={D.harbour} mAt={M.harbour} size={0.06} kind="breathe" />
+          </>
+        }
+      >
         <p className="hot harbour t-mono" style={hot(D.harbour, M.harbour)}>
           {t.company.city}
         </p>
@@ -105,6 +122,6 @@ export function Dawn({ t }: { t: SiteCopy }) {
       <p className="foot-note t-mono">
         © {new Date().getFullYear()} {t.company.name}. <span className="rights">{t.contact.rights}</span>
       </p>
-    </footer>
+    </Track>
   );
 }

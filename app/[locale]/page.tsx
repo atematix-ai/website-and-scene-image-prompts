@@ -11,6 +11,8 @@ import { Apps } from "@/components/scenes/Apps";
 import { Process } from "@/components/scenes/Process";
 import { SignalDesk } from "@/components/scenes/SignalDesk";
 import { Dawn } from "@/components/scenes/Dawn";
+import { Director } from "@/components/motion/Director";
+import { Veils } from "@/components/motion/Veils";
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -35,8 +37,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <Dawn t={t} />
       <SceneCounter t={t} />
       <Gull t={t} />
+      <Veils />
       <div className="grain" aria-hidden="true" />
       <Threshold t={t} />
+      <Director />
     </>
   );
 }

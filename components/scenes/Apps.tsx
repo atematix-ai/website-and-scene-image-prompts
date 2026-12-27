@@ -8,6 +8,9 @@ import { hot } from "@/lib/hot";
 import { Stage } from "../Stage";
 import { ButtonLink } from "../Buttons";
 import { AppScreen } from "../AppScreen";
+import { Track } from "../Track";
+import { Lines } from "@/lib/lines";
+import { Beams, Glow } from "./Ambient";
 
 const { desktop: D, mobile: M } = plates.apps;
 
@@ -19,8 +22,22 @@ export function Apps({ t }: { t: SiteCopy }) {
   const current = project.screens[screen];
 
   return (
-    <section id="apps" className="scene scene-apps" data-scene="apps" aria-labelledby="apps-title">
-      <Stage plate="app-lensroom" focus={{ x: 0.6, y: 0.5 }} mobileFocus={{ x: 0.5, y: 0.3 }}>
+    <Track id="apps" scene="apps" len={2.3} into="fog" labelledBy="apps-title">
+      <Stage plate="app-lensroom" focus={{ x: 0.6, y: 0.5 }} mobileFocus={{ x: 0.5, y: 0.3 }} fx={
+          <>
+            <Beams
+              at={[D.lens.x, (D.lens.top + D.lens.bottom) / 2]}
+              mAt={[M.lens.x, (M.lens.top + M.lens.bottom) / 2]}
+            />
+            <Glow
+              at={[D.lens.x, (D.lens.top + D.lens.bottom) / 2]}
+              mAt={[M.lens.x, (M.lens.top + M.lens.bottom) / 2]}
+              size={D.lens.r * 2.2}
+              kind="breathe"
+            />
+          </>
+        }
+      >
         <div
           className="hot lens-screen"
           style={hot([D.facet.x, D.facet.y], [M.facet.x, M.facet.y])}
@@ -57,7 +74,7 @@ export function Apps({ t }: { t: SiteCopy }) {
       <div className="copy copy-apps">
         <p className="t-eyebrow">{a.eyebrow}</p>
         <h2 id="apps-title" className="t-h2">
-          {a.title}
+          <Lines text={a.title} />
         </h2>
         <p className="t-body">{a.text}</p>
 
@@ -93,6 +110,6 @@ export function Apps({ t }: { t: SiteCopy }) {
           </Link>
         </div>
       </div>
-    </section>
+    </Track>
   );
 }

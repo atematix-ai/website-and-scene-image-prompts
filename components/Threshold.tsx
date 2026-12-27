@@ -66,6 +66,8 @@ export function Threshold({ t }: { t: SiteCopy }) {
       /* private mode: they will see the threshold again next time */
     }
     setDone(true);
+    // the film starts the hero's text as the threshold fades
+    window.dispatchEvent(new Event("nawwa:enter"));
     window.setTimeout(() => ref.current?.close(), 900);
   };
 

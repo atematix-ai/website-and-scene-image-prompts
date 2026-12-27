@@ -10,13 +10,16 @@ prompts for the final scene images in
 
 ## Status
 
-Build steps 1 and 2 of the brief are done: tokens, fonts, header, menu and
-buttons, and every scene as a still full-screen composition on desktop and
-phone. Not built yet:
+Build steps 1 to 3 of the brief are done: tokens, fonts, header, menu and
+buttons; every scene as a still full-screen composition on desktop and phone;
+and the scroll film (pinned scenes, camera moves, transitions, living layers).
+Not built yet:
 
+- step 4, the interactions in their animated form: ripples, holding the Ring,
+  lowering the tide, rotating the lens and the lever form.
 - the inner pages (`/work/[project]`, `/how/websites`, `/how/apps`) and the 404
   page. The links to them already exist.
-- motion, sound (the toggle only saves the visitor's choice) and 3D.
+- sound (the toggle only saves the visitor's choice) and 3D.
 - a server for the start-a-project form. It opens the visitor's email app or
   WhatsApp.
 
@@ -39,7 +42,8 @@ npm run build      # production build, then: npm start
 | `content/scenes.ts` | Where the hotspots sit in each scene image (generated, see below) |
 | `app/[locale]/` | The page and its layout, one route per language |
 | `components/` | Header and menu, buttons, Noury's guide, preloader, scene counter |
-| `components/scenes/` | One component per scene |
+| `components/scenes/` | One component per scene, plus their living layers (`Ambient.tsx`) |
+| `components/motion/`, `lib/choreo.ts` | The scroll film: the director and each scene's camera move |
 | `app/globals.css` | Tokens, type scale and all styles |
 | `i18n/`, `proxy.ts` | Language routing (next-intl) |
 | `public/scenes/` | Scene images: `name.webp` is 16:9, `name-m.webp` is 9:16 |
@@ -66,3 +70,17 @@ To repaint the stand-ins (needs Playwright's Chromium):
 node scripts/paint/render.mjs [hero passage websites apps process desk dawn]
 node scripts/paint/write-scenes.mjs   # rewrite content/scenes.ts from scripts/paint/meta.json
 ```
+
+## Motion
+
+With motion allowed and a screen at least 540px tall, the page plays as a film:
+each scene is a stretch of scroll (`len` on its `<Track>`, in screens) with its
+frame pinned while the camera moves, and the camera passes through light,
+water, fog, haze or darkness between scenes. `components/motion/Director.tsx`
+runs it (GSAP ScrollTrigger and Lenis); `lib/choreo.ts` holds each scene's
+camera move. Fog, rain, dust, beams and lamp light are in
+`components/scenes/Ambient.tsx`. The "Pause motion" control next to the scene
+counter stops them and is remembered.
+
+With reduced motion, a short screen or no JavaScript, the page is the still
+stack of scenes, with no pinning, no parallax and the text shown at once.

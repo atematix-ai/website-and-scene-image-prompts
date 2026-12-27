@@ -55,7 +55,7 @@ document.addEventListener("click", function (e) {
 }, true);
 </script>`;
 
-const search = `<meta name="claude:search" content="A dark, cinematic preview of a studio website for websites and mobile apps, painted as one night-sea world from midnight to dawn. Scroll through seven full-screen scenes, open the menu, lower the tide over a drowned city, turn a lighthouse lens through app screens, climb five canal locks, and fill a ship's logbook form. English and Arabic.">`;
+const search = `<meta name="claude:search" content="A dark, cinematic preview of a studio website for websites and mobile apps, painted as one night-sea world from midnight to dawn. Scroll and the camera moves through seven pinned full-screen scenes, passing through light, water, fog and darkness between them; open the menu, lower the tide over a drowned city, turn a lighthouse lens through app screens, climb five canal locks, and fill a ship's logbook form. English and Arabic.">`;
 
 for (const [locale, file] of [
   ["en", "index.html"],

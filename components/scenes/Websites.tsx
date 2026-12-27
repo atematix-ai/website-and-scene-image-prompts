@@ -1,10 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import type { SiteCopy } from "@/content/site";
 import { Stage } from "../Stage";
 import { Button } from "../Buttons";
+import { Track } from "../Track";
+import { Lines } from "@/lib/lines";
+import { Dust, Fog, Glow, Rain } from "./Ambient";
+
+/** Each district has its own weather. */
+const WEATHER: Record<string, ReactNode> = {
+  "bonn-house": <Rain />,
+  korsi: <Dust />,
+};
 
 export function Websites({ t }: { t: SiteCopy }) {
   const w = t.websites;
@@ -13,26 +22,37 @@ export function Websites({ t }: { t: SiteCopy }) {
   const project = w.projects[active];
 
   return (
-    <section
+    <Track
       id="websites"
-      className="scene scene-websites"
-      data-scene="websites"
-      data-lowered={lowered || undefined}
-      aria-labelledby="websites-title"
+      scene="websites"
+      len={2.3}
+      into="water"
+      labelledBy="websites-title"
+      frame={{ "data-lowered": lowered || undefined }}
     >
       <div className="layer" data-on={!lowered || undefined}>
-        <Stage plate="web-surface" focus={{ x: 0.58, y: 0.45 }} mobileFocus={{ x: 0.5, y: 0.4 }} />
+        <Stage
+          plate="web-surface"
+          focus={{ x: 0.58, y: 0.45 }}
+          mobileFocus={{ x: 0.5, y: 0.4 }}
+          fx={
+            <>
+              <Glow at={[0.6, 0.74]} mAt={[0.5, 0.7]} size={0.42} kind="breathe" />
+              <Fog top={0.5} />
+            </>
+          }
+        />
       </div>
       {w.projects.map((p, i) => (
         <div key={p.slug} className="layer" data-on={(lowered && i === active) || undefined}>
-          <Stage plate={p.plate} focus={{ x: 0.6, y: 0.6 }} mobileFocus={{ x: 0.55, y: 0.35 }} />
+          <Stage plate={p.plate} focus={{ x: 0.6, y: 0.6 }} mobileFocus={{ x: 0.55, y: 0.35 }} fx={WEATHER[p.slug]} />
         </div>
       ))}
 
       <div className="copy copy-websites-surface" hidden={lowered}>
         <p className="t-eyebrow">{w.eyebrow}</p>
         <h2 id="websites-title" className="t-h2">
-          {w.title}
+          <Lines text={w.title} />
         </h2>
         <p className="t-body">{w.text}</p>
         <div className="button-row">
@@ -83,6 +103,6 @@ export function Websites({ t }: { t: SiteCopy }) {
           {w.raise}
         </button>
       </div>
-    </section>
+    </Track>
   );
 }

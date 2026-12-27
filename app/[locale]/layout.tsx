@@ -1,3 +1,4 @@
+import { FILM } from "@/lib/film";
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Manrope, JetBrains_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -49,7 +50,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 }
 
 // Return visitors skip the threshold. Runs before the first paint.
-const returning = `try{if(localStorage.getItem("nawwa:visited"))document.documentElement.dataset.returning="1"}catch(e){}`;
+// Runs before the first paint: skip the threshold for return visitors, keep
+// motion paused if they paused it, and lay the page out as a film when motion
+// is allowed (the director starts it; if it has not within 6s, fall back to
+// the still page).
+const boot = `(function(){var d=document.documentElement;try{if(localStorage.getItem("nawwa:visited"))d.dataset.returning="1";if(localStorage.getItem("nawwa:still"))d.dataset.still="1"}catch(e){}try{if(matchMedia(${JSON.stringify(FILM)}).matches){d.classList.add("motion");setTimeout(function(){if(!window.__nawwaFilm)d.classList.remove("motion")},6000)}}catch(e){}})()`;
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
@@ -74,7 +79,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: returning }} />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
         <noscript>
           <style>{`.threshold{display:none!important}`}</style>
         </noscript>

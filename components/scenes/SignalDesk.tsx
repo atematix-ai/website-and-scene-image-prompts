@@ -5,7 +5,9 @@ import { company, type SiteCopy } from "@/content/site";
 import { plates } from "@/content/scenes";
 import { hot, vars } from "@/lib/hot";
 import { Stage } from "../Stage";
-import { Button } from "../Buttons";
+import { Track } from "../Track";
+import { Lines } from "@/lib/lines";
+import { Glow, Rain } from "./Ambient";
 
 const { desktop: D, mobile: M } = plates.desk;
 type Kind = "website" | "app" | "both";
@@ -156,8 +158,19 @@ export function SignalDesk({ t }: { t: SiteCopy }) {
   const hint = key === "contact" ? qs.contact.hint : qs[key].hint;
 
   return (
-    <section id="start" className="scene scene-start" data-scene="start" aria-labelledby="start-title">
-      <Stage plate="contact-desk" focus={{ x: 0.5, y: 0.82 }} mobileFocus={{ x: 0.5, y: 0.6 }}>
+    <Track id="start" scene="start" len={2} into="dark" labelledBy="start-title">
+      <Stage
+        plate="contact-desk"
+        focus={{ x: 0.5, y: 0.82 }}
+        mobileFocus={{ x: 0.5, y: 0.6 }}
+        fx={
+          <>
+            <Rain bottom={0.6} />
+            <Glow at={[0.175, 0.715]} mAt={[0.196, 0.606]} size={0.05} />
+            <Glow at={[D.dial.x, D.dial.y]} mAt={[M.dial.x, M.dial.y]} size={D.dial.r * 2.4} kind="breathe" />
+          </>
+        }
+      >
         {/* The telegraph: a real radio group set into the dial */}
         <fieldset
           className="hot dial"
@@ -290,7 +303,7 @@ export function SignalDesk({ t }: { t: SiteCopy }) {
       <div className="copy copy-start">
         <p className="t-eyebrow">{s.eyebrow}</p>
         <h2 id="start-title" className="t-h2">
-          {s.title}
+          <Lines text={s.title} />
         </h2>
         <p className="t-body">{s.text}</p>
         <button type="button" className="link t-btn simple-link" aria-haspopup="dialog" onClick={() => simple.current?.showModal()}>
@@ -345,6 +358,6 @@ export function SignalDesk({ t }: { t: SiteCopy }) {
           </div>
         </form>
       </dialog>
-    </section>
+    </Track>
   );
 }

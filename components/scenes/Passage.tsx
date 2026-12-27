@@ -1,15 +1,24 @@
 import type { SiteCopy } from "@/content/site";
+import { Lines } from "@/lib/lines";
 import { Stage } from "../Stage";
+import { Track } from "../Track";
+import { Panes } from "./Panes";
+import { Dust } from "./Ambient";
 
 export function Passage({ t }: { t: SiteCopy }) {
   return (
-    <section className="scene scene-passage" data-scene="passage" aria-labelledby="passage-title">
-      <Stage plate="passage" focus={{ x: 0.5, y: 0.5 }} />
+    <Track scene="passage" len={2.2} into="flare" revealAt={0.36} labelledBy="passage-title">
+      <Stage plate="passage" focus={{ x: 0.5, y: 0.5 }} fx={
+          <>
+            <Panes />
+            <Dust />
+          </>
+        } />
       <div className="copy copy-center">
         <h2 id="passage-title" className="t-h2">
-          {t.passage.title}
+          <Lines text={t.passage.title} />
         </h2>
       </div>
-    </section>
+    </Track>
   );
 }
