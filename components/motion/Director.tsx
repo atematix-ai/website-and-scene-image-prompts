@@ -272,8 +272,14 @@ function start() {
   motion.setEnabled(true);
   if (location.hash && location.hash !== "#main") onPop();
   tick();
+  // Arriving from another page, the address (and its #scene) may change just
+  // after the film starts.
+  const arrive = requestAnimationFrame(() => {
+    if (location.hash && location.hash !== "#main") onPop();
+  });
 
   return () => {
+    cancelAnimationFrame(arrive);
     motion.setEnabled(false);
     motion.setScroller(null);
     history.scrollRestoration = restoration;

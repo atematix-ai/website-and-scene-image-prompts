@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { company, type SiteCopy } from "@/content/site";
 import { plates } from "@/content/scenes";
 import { hot, vars } from "@/lib/hot";
@@ -8,6 +8,7 @@ import { Stage } from "../Stage";
 import { Track } from "../Track";
 import { Lines } from "@/lib/lines";
 import { Glow, Rain } from "./Ambient";
+import { soundCue } from "@/lib/sound";
 
 const { desktop: D, mobile: M } = plates.desk;
 type Kind = "website" | "app" | "both";
@@ -46,6 +47,13 @@ export function SignalDesk({ t }: { t: SiteCopy }) {
   const s = t.start;
   const uid = useId();
   const [kind, setKind] = useState<Kind>("website");
+  // The lever's detent clicks whenever the choice changes.
+  const lastKind = useRef(kind);
+  useEffect(() => {
+    if (kind === lastKind.current) return;
+    lastKind.current = kind;
+    soundCue("lever", { pan: 0.25 });
+  }, [kind]);
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [q, setQ] = useState(0);

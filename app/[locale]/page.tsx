@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { getSite } from "@/content/site";
+import { pageMeta } from "@/lib/meta";
 import { Header } from "@/components/Header";
 import { Threshold } from "@/components/Threshold";
 import { SceneCounter } from "@/components/SceneCounter";
@@ -13,6 +15,13 @@ import { SignalDesk } from "@/components/scenes/SignalDesk";
 import { Dawn } from "@/components/scenes/Dawn";
 import { Director } from "@/components/motion/Director";
 import { Veils } from "@/components/motion/Veils";
+import { FilmBoot } from "@/components/motion/FilmBoot";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = getSite(locale);
+  return pageMeta(locale, "", t.meta.title, t.meta.description);
+}
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -21,11 +30,12 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
+      <FilmBoot />
       <a href="#main" className="skip-link">
         {t.ui.skip}
       </a>
       <span id="top" />
-      <Header t={t} />
+      <Header t={t} home />
       <main id="main" tabIndex={-1}>
         <Hero t={t} />
         <Passage t={t} />
@@ -34,7 +44,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         <Process t={t} />
         <SignalDesk t={t} />
       </main>
-      <Dawn t={t} />
+      <Dawn t={t} home />
       <SceneCounter t={t} />
       <Gull t={t} />
       <Veils />

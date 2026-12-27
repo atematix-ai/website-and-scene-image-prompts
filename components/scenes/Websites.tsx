@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { Link } from "@/i18n/navigation";
 import type { SiteCopy } from "@/content/site";
 import { motion, useMotionEnabled } from "@/lib/motion";
+import { soundCue, soundSet } from "@/lib/sound";
 import { veilShare } from "@/lib/film";
 import { Stage } from "../Stage";
 import { Button } from "../Buttons";
@@ -56,10 +57,14 @@ export function Websites({ t }: { t: SiteCopy }) {
     const frame = anchor.current?.closest<HTMLElement>(".scene");
     if (!frame) return;
     if (Math.abs(v - tide.current) > 0.0005) {
-      // While the water moves, it pours down the towers.
+      // While the water moves, it pours down the towers (and you hear it).
+      if (!frame.hasAttribute("data-draining")) soundSet("websites", "flow", 0.6, 0.4);
       frame.setAttribute("data-draining", "");
       window.clearTimeout(wet.current);
-      wet.current = window.setTimeout(() => frame.removeAttribute("data-draining"), 600);
+      wet.current = window.setTimeout(() => {
+        frame.removeAttribute("data-draining");
+        soundSet("websites", "flow", 0.14, 1.6);
+      }, 600);
     }
     tide.current = v;
     frame.style.setProperty("--tide", v.toFixed(4));
@@ -119,6 +124,7 @@ export function Websites({ t }: { t: SiteCopy }) {
     if (i === active) return;
     setPrev(reduced() ? null : active);
     setActive(i);
+    soundCue("wave", { pan: document.dir === "rtl" ? -1 : 1 });
   };
 
   return (

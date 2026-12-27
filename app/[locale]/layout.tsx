@@ -1,4 +1,3 @@
-import { FILM } from "@/lib/film";
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Manrope, JetBrains_Mono, IBM_Plex_Sans_Arabic, Kalam, Aref_Ruqaa } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -6,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { company, getSite } from "@/content/site";
+import { RouteTide } from "@/components/motion/RouteTide";
 import "../globals.css";
 
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
@@ -46,7 +46,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     description: t.meta.description,
     // The site stays out of search engines until it goes live.
     robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
-    alternates: { languages: { en: "/en", ar: "/ar" } },
     openGraph: {
       type: "website",
       siteName: t.company.name,
@@ -58,12 +57,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   };
 }
 
-// Return visitors skip the threshold. Runs before the first paint.
-// Runs before the first paint: skip the threshold for return visitors, keep
-// motion paused if they paused it, and lay the page out as a film when motion
-// is allowed (the director starts it; if it has not within 6s, fall back to
-// the still page).
-const boot = `(function(){var d=document.documentElement;try{if(localStorage.getItem("nawwa:visited"))d.dataset.returning="1";if(localStorage.getItem("nawwa:still"))d.dataset.still="1"}catch(e){}try{if(matchMedia(${JSON.stringify(FILM)}).matches){d.classList.add("motion");setTimeout(function(){if(!window.__nawwaFilm)d.classList.remove("motion")},6000)}}catch(e){}})()`;
+// Runs before the first paint on every page: skip the threshold for return
+// visitors and keep motion paused if they paused it. (The home page lays
+// itself out as a film with its own script: see FilmBoot.)
+const boot = `(function(){var d=document.documentElement;try{if(localStorage.getItem("nawwa:visited"))d.dataset.returning="1";if(localStorage.getItem("nawwa:still"))d.dataset.still="1"}catch(e){}})()`;
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
@@ -95,7 +92,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
       </head>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <RouteTide />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

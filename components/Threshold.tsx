@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { setSound } from "@/lib/sound";
+import { markEntered } from "@/lib/root-flags";
 import { vars } from "@/lib/hot";
 import type { SiteCopy } from "@/content/site";
 import { Button } from "./Buttons";
 
-const VISITED = "nawwa:visited";
 const MAX_WAIT = 4000;
 
 /**
@@ -60,11 +60,8 @@ export function Threshold({ t }: { t: SiteCopy }) {
 
   const enter = (withSound: boolean) => {
     setSound(withSound);
-    try {
-      localStorage.setItem(VISITED, "1");
-    } catch {
-      /* private mode: they will see the threshold again next time */
-    }
+    // Coming back to the home page skips the threshold, this visit and next.
+    markEntered();
     setDone(true);
     // the film starts the hero's text as the threshold fades
     window.dispatchEvent(new Event("nawwa:enter"));

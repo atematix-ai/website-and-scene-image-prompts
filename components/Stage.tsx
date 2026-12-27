@@ -39,7 +39,6 @@ export function Stage({
       <div className="stage" style={style} aria-hidden="true">
         <picture>
           <source media="(max-aspect-ratio: 1/1)" srcSet={`/scenes/${plate}-m.webp`} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`/scenes/${plate}.webp`}
             alt=""

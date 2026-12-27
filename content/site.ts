@@ -63,6 +63,26 @@ export type Step = {
   weNeed: string;
 };
 
+/* ---------- Website screens for the case studies ---------- */
+
+export type WebScreen =
+  | { kind: "grid"; title: string; items: { a: string; b: string; c?: string }[] }
+  | { kind: "detail"; title: string; sub: string; rows: [string, string][]; action: string }
+  | { kind: "plan"; title: string; floors: string[]; picked: number; units: { name: string; free: boolean }[]; legend: [string, string] }
+  | { kind: "viewer"; title: string; hint: string; swatches: number; action: string }
+  | { kind: "book"; title: string; days: string[]; picked: number; times: string[]; time: number; action: string };
+
+/** A concept case study. Website cases carry their own screens; app cases
+ *  use the screens already shown in the lens. No results: none are real. */
+export type Case = {
+  problem: string;
+  idea: string;
+  site?: string;
+  screens?: { label: string; screen: WebScreen }[];
+};
+
+export type HowStep = Step & { youGet: string };
+
 /* ---------- Copy ---------- */
 
 const en = {
@@ -411,6 +431,252 @@ const en = {
       { id: "apps", name: "Applications", href: "#apps" },
       { id: "process", name: "Process", href: "#process" },
     ],
+  },
+  work: {
+    website: "Website",
+    app: "App",
+    note: "A concept project. We wrote the brief ourselves to show how we work.",
+    problem: "The problem",
+    idea: "The idea",
+    screens: "Key screens",
+    next: "Next project",
+    back: { websites: "All websites", apps: "All apps" },
+    ask: "Have something like this in mind?",
+    cases: {
+      "bonn-house": {
+        problem:
+          "Bonn House roasts small batches every week, but people ordered by phone and never knew how fresh their beans were. Subscriptions lived in a notebook behind the counter.",
+        idea: "Put the roast date first. Every bag shows the day it was roasted and how to brew it, and a subscription takes one tap to start, pause or skip.",
+        site: "bonnhouse.example",
+        screens: [
+          {
+            label: "This week's roast",
+            screen: {
+              kind: "grid",
+              title: "This week's roast",
+              items: [
+                { a: "Sidamo, Ethiopia", b: "Roasted Sunday", c: "250 g" },
+                { a: "Huila, Colombia", b: "Roasted Monday", c: "250 g" },
+                { a: "Santos, Brazil", b: "Roasted Monday", c: "250 g" },
+              ],
+            },
+          },
+          {
+            label: "A bean's page",
+            screen: {
+              kind: "detail",
+              title: "Sidamo, Ethiopia",
+              sub: "Roasted on Sunday",
+              rows: [
+                ["Tastes of", "Jasmine, peach, black tea"],
+                ["Brew", "Pour-over, 1:16"],
+                ["Water", "94°C"],
+              ],
+              action: "Add to bag",
+            },
+          },
+          {
+            label: "The subscription",
+            screen: {
+              kind: "detail",
+              title: "Your subscription",
+              sub: "Next bag on Sunday",
+              rows: [
+                ["Beans", "Roaster's choice"],
+                ["Every", "2 weeks"],
+                ["Grind", "Whole bean"],
+              ],
+              action: "Pause",
+            },
+          },
+        ],
+      },
+      "moftah-homes": {
+        problem:
+          "Buyers called the sales office to ask which flats were still free. The answer changed every day, and the website never knew.",
+        idea: "Make the building the menu. Pick a floor, see every flat marked free or sold, and book a viewing on the same page.",
+        site: "moftahhomes.example",
+        screens: [
+          {
+            label: "Choose a floor",
+            screen: {
+              kind: "plan",
+              title: "Choose a floor",
+              floors: ["8", "7", "6", "5", "4", "3", "2", "1"],
+              picked: 3,
+              units: [
+                { name: "5A", free: true },
+                { name: "5B", free: false },
+                { name: "5C", free: true },
+                { name: "5D", free: true },
+                { name: "5E", free: false },
+                { name: "5F", free: true },
+              ],
+              legend: ["Free", "Sold"],
+            },
+          },
+          {
+            label: "A flat",
+            screen: {
+              kind: "detail",
+              title: "Flat 5C",
+              sub: "Floor 5, facing the sea",
+              rows: [
+                ["Size", "142 m²"],
+                ["Bedrooms", "3"],
+                ["Bathrooms", "2"],
+              ],
+              action: "Book a viewing",
+            },
+          },
+          {
+            label: "The viewing",
+            screen: {
+              kind: "book",
+              title: "Book a viewing",
+              days: ["Sat 12", "Sun 13", "Mon 14"],
+              picked: 1,
+              times: ["10:00", "12:00", "4:00", "6:00"],
+              time: 2,
+              action: "Confirm",
+            },
+          },
+        ],
+      },
+      korsi: {
+        problem: "People wanted to see a chair from every side before paying for it, and the photos only ever showed the front.",
+        idea: "Let them turn it. Every piece opens in a viewer you can rotate, in each of its fabrics, with its size in centimetres.",
+        site: "korsi.example",
+        screens: [
+          {
+            label: "The catalogue",
+            screen: {
+              kind: "grid",
+              title: "Chairs",
+              items: [
+                { a: "Rimal", b: "Dining chair" },
+                { a: "Salon", b: "Lounge chair" },
+                { a: "Sahel", b: "Armchair" },
+              ],
+            },
+          },
+          {
+            label: "The viewer",
+            screen: { kind: "viewer", title: "Rimal", hint: "Drag to turn", swatches: 4, action: "Add to room" },
+          },
+          {
+            label: "The sizes",
+            screen: {
+              kind: "detail",
+              title: "Rimal",
+              sub: "Sand linen",
+              rows: [
+                ["Width", "52 cm"],
+                ["Depth", "55 cm"],
+                ["Height", "81 cm"],
+              ],
+              action: "Order a fabric sample",
+            },
+          },
+        ],
+      },
+      dorak: {
+        problem: "Patients booked a time, then waited for hours in a crowded room, because the clinic's queue moved at its own pace.",
+        idea: "Book the visit, then follow the queue from home. The app tells you when to leave, so you arrive as your number comes up.",
+      },
+      sekka: {
+        problem: "Shops sent orders with several couriers, and customers called each shop to ask where their order was.",
+        idea: "One map for every order, from the shop door to yours, with an honest arrival time and a note of where it was left.",
+      },
+      hessa: {
+        problem: "Parents arranged tutors over WhatsApp: times, changes and payments scattered across many chats.",
+        idea: "One calendar for every lesson. Find a tutor, choose a time that suits you both, and keep every lesson in one place.",
+      },
+    } as Record<string, Case>,
+  },
+  how: {
+    lock: "Lock",
+    youGet: "What you get",
+    other: { websites: "How we build apps", apps: "How we build websites" },
+    intro: {
+      websites: "Five locks, from the first call to launch day. No gate opens until you have approved the one below it.",
+      apps: "Five locks, from the first sketch to the store. No gate opens until you have approved the one below it.",
+    },
+    end: { title: "Ready for the first lock?", text: "Tell us what you are building. We start with the brief." },
+    websites: [
+      {
+        name: "Brief",
+        weDo: "We listen, ask the hard questions about who the site is for and what it must do, and write it all down.",
+        youApprove: "A one-page brief: goals, audience, pages, languages, dates.",
+        weNeed: "An hour of your time, and anything you already have: logo, photos, the old site.",
+        youGet: "The brief, and a fixed quote in writing.",
+      },
+      {
+        name: "Concept and prototype",
+        weDo: "We map every page and build a plain grey prototype, so you can walk through the site before anything is styled.",
+        youApprove: "The site map, the page flow and the main pages.",
+        weNeed: "Honest reactions, early.",
+        youGet: "A prototype link to share with your team.",
+      },
+      {
+        name: "Full design",
+        weDo: "Every page in Arabic and English, at phone, tablet and desktop sizes. The whole world of the site: type, colour, images, motion.",
+        youApprove: "The final designs, page by page.",
+        weNeed: "Your real content: words, photos, prices.",
+        youGet: "The design files, and a style guide for anyone who adds pages later.",
+      },
+      {
+        name: "Development",
+        weDo: "We build it properly: fast pages, clean code, and a content editor you can use yourself. You see progress every week.",
+        youApprove: "Working versions on a private link.",
+        weNeed: "Access to your domain, hosting, and any payment or booking accounts.",
+        youGet: "A private link to the site as it grows.",
+      },
+      {
+        name: "Test and launch",
+        weDo: "We test on real phones and browsers, check speed, accessibility and search basics, fix what we find, and launch.",
+        youApprove: "The launch date.",
+        weNeed: "Your final yes.",
+        youGet: "The live site, every login in your name, the code, and a short guide to editing it.",
+      },
+    ] as HowStep[],
+    apps: [
+      {
+        name: "Brief",
+        weDo: "We listen, work out who will use the app and what they need to do in it, and write it all down.",
+        youApprove: "A one-page brief: users, platforms, the first release's features, dates.",
+        weNeed: "An hour of your time, and anything you already have.",
+        youGet: "The brief, and a fixed quote in writing.",
+      },
+      {
+        name: "Concept and prototype",
+        weDo: "We sketch the flows and build a prototype you can tap through on your own phone.",
+        youApprove: "The flows and the key screens.",
+        weNeed: "Honest reactions, and a few people who would use the app.",
+        youGet: "A prototype on your phone.",
+      },
+      {
+        name: "Full design",
+        weDo: "Every screen and every state, including empty, loading and error, in Arabic and English, for iOS and Android.",
+        youApprove: "The final screens, one by one.",
+        weNeed: "Your real content, and any brand rules.",
+        youGet: "The design files and a library of components.",
+      },
+      {
+        name: "Development",
+        weDo: "We build the app and everything behind it: accounts, payments, notifications. A new test build every week.",
+        youApprove: "Test builds on your own phone.",
+        weNeed: "Apple and Google developer accounts, and access to any systems we connect to.",
+        youGet: "A test build each week.",
+      },
+      {
+        name: "Test and release",
+        weDo: "We test on real devices, fix what we find, prepare the store pages and send the app for review.",
+        youApprove: "The store listings and the release date.",
+        weNeed: "Your final yes.",
+        youGet: "The app in the stores, the source code, and every account in your name.",
+      },
+    ] as HowStep[],
   },
   notFound: {
     title: "Nothing on this bearing.",
@@ -765,6 +1031,251 @@ const ar: SiteCopy = {
       { id: "websites", name: "مواقع", href: "#websites" },
       { id: "apps", name: "تطبيقات", href: "#apps" },
       { id: "process", name: "طريقة العمل", href: "#process" },
+    ],
+  },
+  work: {
+    website: "موقع",
+    app: "تطبيق",
+    note: "مشروع مفاهيمي. كتبنا موجزه بأنفسنا لنُريك كيف نعمل.",
+    problem: "المشكلة",
+    idea: "الفكرة",
+    screens: "الشاشات الرئيسية",
+    next: "المشروع التالي",
+    back: { websites: "كل المواقع", apps: "كل التطبيقات" },
+    ask: "هل لديك شيء كهذا في بالك؟",
+    cases: {
+      "bonn-house": {
+        problem:
+          "تحمّص بن هاوس كميات صغيرة كل أسبوع، لكن الناس كانوا يطلبون بالهاتف ولا يعرفون متى حُمّصت حبوبهم. أما الاشتراكات فكانت في دفتر خلف الطاولة.",
+        idea: "تاريخ التحميص أولًا. كل كيس يُظهر يوم تحميصه وطريقة تحضيره، والاشتراك يبدأ أو يتوقف أو يتخطّى شحنة بلمسة واحدة.",
+        site: "bonnhouse.example",
+        screens: [
+          {
+            label: "تحميص هذا الأسبوع",
+            screen: {
+              kind: "grid",
+              title: "تحميص هذا الأسبوع",
+              items: [
+                { a: "سيدامو، إثيوبيا", b: "حُمّص الأحد", c: "250 جم" },
+                { a: "هويلا، كولومبيا", b: "حُمّص الاثنين", c: "250 جم" },
+                { a: "سانتوس، البرازيل", b: "حُمّص الاثنين", c: "250 جم" },
+              ],
+            },
+          },
+          {
+            label: "صفحة البن",
+            screen: {
+              kind: "detail",
+              title: "سيدامو، إثيوبيا",
+              sub: "حُمّص يوم الأحد",
+              rows: [
+                ["المذاق", "ياسمين، خوخ، شاي أسود"],
+                ["التحضير", "بالتقطير، 1:16"],
+                ["الماء", "94 درجة"],
+              ],
+              action: "أضف إلى الحقيبة",
+            },
+          },
+          {
+            label: "الاشتراك",
+            screen: {
+              kind: "detail",
+              title: "اشتراكك",
+              sub: "الكيس القادم يوم الأحد",
+              rows: [
+                ["البن", "اختيار المحمصة"],
+                ["كل", "أسبوعين"],
+                ["الطحن", "حبوب كاملة"],
+              ],
+              action: "إيقاف مؤقت",
+            },
+          },
+        ],
+      },
+      "moftah-homes": {
+        problem: "كان المشترون يتصلون بمكتب المبيعات ليسألوا أي الشقق ما زالت متاحة. الإجابة تتغيّر كل يوم، والموقع لا يعرف.",
+        idea: "اجعل المبنى نفسه هو القائمة. اختر الطابق، وشاهد كل شقة متاحة أو مباعة، واحجز معاينة من الصفحة نفسها.",
+        site: "moftahhomes.example",
+        screens: [
+          {
+            label: "اختر الطابق",
+            screen: {
+              kind: "plan",
+              title: "اختر الطابق",
+              floors: ["8", "7", "6", "5", "4", "3", "2", "1"],
+              picked: 3,
+              units: [
+                { name: "5A", free: true },
+                { name: "5B", free: false },
+                { name: "5C", free: true },
+                { name: "5D", free: true },
+                { name: "5E", free: false },
+                { name: "5F", free: true },
+              ],
+              legend: ["متاحة", "مباعة"],
+            },
+          },
+          {
+            label: "الشقة",
+            screen: {
+              kind: "detail",
+              title: "شقة 5C",
+              sub: "الطابق الخامس، على البحر",
+              rows: [
+                ["المساحة", "142 م²"],
+                ["غرف النوم", "3"],
+                ["الحمّامات", "2"],
+              ],
+              action: "احجز معاينة",
+            },
+          },
+          {
+            label: "المعاينة",
+            screen: {
+              kind: "book",
+              title: "احجز معاينة",
+              days: ["السبت 12", "الأحد 13", "الاثنين 14"],
+              picked: 1,
+              times: ["10:00", "12:00", "4:00", "6:00"],
+              time: 2,
+              action: "تأكيد",
+            },
+          },
+        ],
+      },
+      korsi: {
+        problem: "أراد الناس أن يروا الكرسي من كل جانب قبل أن يدفعوا ثمنه، والصور لا تُظهر إلا واجهته.",
+        idea: "دعهم يقلّبونه. كل قطعة تُفتح في عارض يمكنك تدويره، بكل أقمشتها، ومعها مقاساتها بالسنتيمتر.",
+        site: "korsi.example",
+        screens: [
+          {
+            label: "الكتالوج",
+            screen: {
+              kind: "grid",
+              title: "كراسي",
+              items: [
+                { a: "رمال", b: "كرسي طعام" },
+                { a: "صالون", b: "كرسي استرخاء" },
+                { a: "ساحل", b: "كرسي بذراعين" },
+              ],
+            },
+          },
+          {
+            label: "العارض",
+            screen: { kind: "viewer", title: "رمال", hint: "اسحب للتدوير", swatches: 4, action: "أضف إلى الغرفة" },
+          },
+          {
+            label: "المقاسات",
+            screen: {
+              kind: "detail",
+              title: "رمال",
+              sub: "كتان رملي",
+              rows: [
+                ["العرض", "52 سم"],
+                ["العمق", "55 سم"],
+                ["الارتفاع", "81 سم"],
+              ],
+              action: "اطلب عيّنة قماش",
+            },
+          },
+        ],
+      },
+      dorak: {
+        problem: "كان المرضى يحجزون موعدًا، ثم ينتظرون لساعات في غرفة مزدحمة، لأن طابور العيادة يمشي على هواه.",
+        idea: "احجز الزيارة، ثم تابع الطابور من البيت. يخبرك التطبيق متى تخرج، فتصل حين يقترب دورك.",
+      },
+      sekka: {
+        problem: "كانت المحلات ترسل الطلبات مع أكثر من مندوب، والعملاء يتصلون بكل محل ليسألوا أين طلبهم.",
+        idea: "خريطة واحدة لكل طلب، من باب المحل إلى بابك، مع وقت وصول صادق وملاحظة بمكان تسليمه.",
+      },
+      hessa: {
+        problem: "كان الأهل ينظّمون الدروس الخصوصية عبر واتساب: المواعيد والتغييرات والمدفوعات مبعثرة في محادثات كثيرة.",
+        idea: "تقويم واحد لكل الحصص. اعثر على مدرّس، واختر وقتًا يناسبكما، واحفظ كل الحصص في مكان واحد.",
+      },
+    },
+  },
+  how: {
+    lock: "الهويس",
+    youGet: "ما تحصل عليه",
+    other: { websites: "كيف نبني التطبيقات", apps: "كيف نبني المواقع" },
+    intro: {
+      websites: "خمسة أهوسة، من أول مكالمة حتى يوم الإطلاق. لا يُفتح هويس قبل أن توافق على الذي تحته.",
+      apps: "خمسة أهوسة، من أول رسم حتى المتجر. لا يُفتح هويس قبل أن توافق على الذي تحته.",
+    },
+    end: { title: "مستعد للهويس الأول؟", text: "أخبرنا بما تبنيه. نبدأ بالموجز." },
+    websites: [
+      {
+        name: "الموجز",
+        weDo: "نستمع، ونطرح الأسئلة الصعبة عن جمهور الموقع وما يجب أن يحققه، ونكتب كل شيء.",
+        youApprove: "صفحة واحدة: الأهداف والجمهور والصفحات واللغات والمواعيد.",
+        weNeed: "ساعة من وقتك، وأي شيء لديك بالفعل: الشعار والصور والموقع القديم.",
+        youGet: "الموجز، وعرض سعر ثابت مكتوب.",
+      },
+      {
+        name: "الفكرة والنموذج الأولي",
+        weDo: "نرسم خريطة كل الصفحات ونبني نموذجًا أوليًا بسيطًا بالرمادي، لتتجوّل في الموقع قبل أن يُصمَّم.",
+        youApprove: "خريطة الموقع ومسار الصفحات والصفحات الرئيسية.",
+        weNeed: "رأيك الصريح، مبكرًا.",
+        youGet: "رابط للنموذج الأولي تشاركه مع فريقك.",
+      },
+      {
+        name: "التصميم الكامل",
+        weDo: "كل صفحة بالعربية والإنجليزية، على الهاتف واللوحي والحاسوب. وعالم الموقع كله: الخط واللون والصور والحركة.",
+        youApprove: "التصميمات النهائية، صفحة بعد صفحة.",
+        weNeed: "محتواك الحقيقي: النصوص والصور والأسعار.",
+        youGet: "ملفات التصميم، ودليل أسلوب لكل من يضيف صفحات لاحقًا.",
+      },
+      {
+        name: "التطوير",
+        weDo: "نبنيه كما يجب: صفحات سريعة، وكود نظيف، ولوحة محتوى تعدّلها بنفسك. وترى التقدّم كل أسبوع.",
+        youApprove: "نسخ تعمل على رابط خاص.",
+        weNeed: "صلاحيات النطاق والاستضافة وأي حسابات للدفع أو الحجز.",
+        youGet: "رابط خاص للموقع وهو يكبر.",
+      },
+      {
+        name: "الاختبار والإطلاق",
+        weDo: "نختبر على هواتف ومتصفحات حقيقية، ونراجع السرعة وسهولة الوصول وأساسيات محركات البحث، ونصلح ما نجده، ثم نُطلق.",
+        youApprove: "موعد الإطلاق.",
+        weNeed: "موافقتك الأخيرة.",
+        youGet: "الموقع منشورًا، وكل الحسابات باسمك، والكود، ودليل قصير للتعديل.",
+      },
+    ],
+    apps: [
+      {
+        name: "الموجز",
+        weDo: "نستمع، ونحدّد من سيستخدم التطبيق وما يحتاج أن يفعله فيه، ونكتب كل شيء.",
+        youApprove: "صفحة واحدة: المستخدمون والمنصّات ومزايا الإصدار الأول والمواعيد.",
+        weNeed: "ساعة من وقتك، وأي شيء لديك بالفعل.",
+        youGet: "الموجز، وعرض سعر ثابت مكتوب.",
+      },
+      {
+        name: "الفكرة والنموذج الأولي",
+        weDo: "نرسم مسارات الاستخدام ونبني نموذجًا أوليًا تتنقّل فيه على هاتفك.",
+        youApprove: "مسارات الاستخدام والشاشات الرئيسية.",
+        weNeed: "رأيك الصريح، وبعض الأشخاص الذين سيستخدمون التطبيق.",
+        youGet: "نموذج أولي على هاتفك.",
+      },
+      {
+        name: "التصميم الكامل",
+        weDo: "كل شاشة وكل حالة، ومنها الفارغة والتحميل والخطأ، بالعربية والإنجليزية، لنظامي iOS وأندرويد.",
+        youApprove: "الشاشات النهائية، واحدة بعد واحدة.",
+        weNeed: "محتواك الحقيقي، وأي قواعد لعلامتك.",
+        youGet: "ملفات التصميم ومكتبة مكوّنات.",
+      },
+      {
+        name: "التطوير",
+        weDo: "نبني التطبيق وكل ما وراءه: الحسابات والمدفوعات والإشعارات. ونسخة تجريبية جديدة كل أسبوع.",
+        youApprove: "النسخ التجريبية على هاتفك.",
+        weNeed: "حسابات المطوّرين لدى Apple وGoogle، وصلاحيات أي أنظمة نتصل بها.",
+        youGet: "نسخة تجريبية كل أسبوع.",
+      },
+      {
+        name: "الاختبار والنشر",
+        weDo: "نختبر على أجهزة حقيقية، ونصلح ما نجده، ونجهّز صفحات المتجر، ونرسل التطبيق للمراجعة.",
+        youApprove: "صفحات المتجر وموعد النشر.",
+        weNeed: "موافقتك الأخيرة.",
+        youGet: "التطبيق في المتاجر، والكود المصدري، وكل الحسابات باسمك.",
+      },
     ],
   },
   notFound: {

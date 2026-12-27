@@ -5,6 +5,7 @@ import { plates } from "@/content/scenes";
 import { hot } from "@/lib/hot";
 import { heroFx } from "@/lib/hero-fx";
 import { useIdleHints } from "@/lib/idle";
+import { soundCue } from "@/lib/sound";
 
 const { desktop: D, mobile: M } = plates.hero;
 
@@ -38,6 +39,7 @@ export function HeroTouch({ hints, help }: { hints: { water: string; ring: strin
     if (holding.current) return;
     holding.current = true;
     heroFx.hold(true);
+    soundCue("panes");
     setUsedRing(true);
   };
   const stop = () => {
@@ -45,6 +47,7 @@ export function HeroTouch({ hints, help }: { hints: { water: string; ring: strin
     if (!holding.current) return;
     holding.current = false;
     heroFx.hold(false);
+    soundCue("settle");
   };
   const isHoldKey = (k: string) => k === " " || k === "Enter";
 
@@ -55,7 +58,9 @@ export function HeroTouch({ hints, help }: { hints: { water: string; ring: strin
     const down = (e: PointerEvent) => {
       if (e.button > 0 || !e.isPrimary) return;
       if ((e.target as Element).closest(CONTROLS)) return;
-      if (heroFx.ripple(e.clientX, e.clientY)) setUsedWater(true);
+      if (!heroFx.ripple(e.clientX, e.clientY)) return;
+      setUsedWater(true);
+      soundCue("drop", { pan: (e.clientX / innerWidth) * 2 - 1 });
     };
     scene.addEventListener("pointerdown", down);
     return () => scene.removeEventListener("pointerdown", down);

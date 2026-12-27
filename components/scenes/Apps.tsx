@@ -7,6 +7,7 @@ import type { SiteCopy } from "@/content/site";
 import { plates } from "@/content/scenes";
 import { hot } from "@/lib/hot";
 import { motion, useMotionEnabled } from "@/lib/motion";
+import { soundCue, soundSet } from "@/lib/sound";
 import { veilShare } from "@/lib/film";
 import { useIdleHints } from "@/lib/idle";
 import { Stage } from "../Stage";
@@ -74,6 +75,7 @@ export function Apps({ t }: { t: SiteCopy }) {
     if (i !== current.current) {
       current.current = i;
       setApp(i);
+      soundCue("facet", { i });
     }
   };
 
@@ -101,6 +103,8 @@ export function Apps({ t }: { t: SiteCopy }) {
     setTurned(true);
     tween.current?.kill();
     const o = { r: rot.current };
+    soundSet("apps", "turn", 1, 0.2);
+    window.setTimeout(() => soundSet("apps", "turn", 0, 1.2), 500);
     const turn = () =>
       (tween.current = gsap.to(o, { r: i, duration: reduced() ? 0 : 0.75, ease: "power3.out", onUpdate: () => render(o.r) }));
     if (!film) return void turn();
@@ -268,6 +272,9 @@ export function Apps({ t }: { t: SiteCopy }) {
           <p className="case-type">{project.type}</p>
           <p className="t-body">{project.line}</p>
           <p className="concept-tag t-mono">{t.ui.concept}</p>
+          <Link prefetch={false} href={`/work/${project.slug}`} className="link case-link t-btn">
+            {t.websites.caseStudy}
+          </Link>
         </div>
 
         <div className="button-row">

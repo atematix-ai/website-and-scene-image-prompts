@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SiteCopy } from "@/content/site";
 import { plates } from "@/content/scenes";
 import { hot } from "@/lib/hot";
@@ -9,6 +9,7 @@ import { Button } from "../Buttons";
 import { Track } from "../Track";
 import { Lines } from "@/lib/lines";
 import { motion, useMotionEnabled } from "@/lib/motion";
+import { soundCue } from "@/lib/sound";
 import { veilShare } from "@/lib/film";
 import { Fog } from "./Ambient";
 
@@ -44,6 +45,18 @@ export function Process({ t }: { t: SiteCopy }) {
   }, [film, n]);
 
   const go = (i: number) => (film ? motion.scrollToScene("process", stepAt(i, n)) : setActive(i));
+
+  // Each lock that opens is heard (not more than one gate at a time).
+  const heard = useRef({ step: 0, at: 0 });
+  useEffect(() => {
+    const h = heard.current;
+    if (active === h.step) return;
+    h.step = active;
+    const now = performance.now();
+    if (now - h.at < 700) return;
+    h.at = now;
+    soundCue("gate");
+  }, [active]);
 
   return (
     <Track id="process" scene="process" len={LEN} into="flare" labelledBy="process-title">

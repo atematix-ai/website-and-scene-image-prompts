@@ -5,6 +5,7 @@ import { company, type SiteCopy } from "@/content/site";
 import { plates } from "@/content/scenes";
 import { hot } from "@/lib/hot";
 import { Stage } from "../Stage";
+import { SceneLink } from "../Header";
 import { Track } from "../Track";
 import { Fog, Glow } from "./Ambient";
 
@@ -25,7 +26,7 @@ function legacyCopy(text: string) {
   }
 }
 
-export function Dawn({ t }: { t: SiteCopy }) {
+export function Dawn({ t, home = false }: { t: SiteCopy; home?: boolean }) {
   const [status, setStatus] = useState("");
   const timer = useRef<number | undefined>(undefined);
   const last = useRef("");
@@ -105,15 +106,15 @@ export function Dawn({ t }: { t: SiteCopy }) {
       </div>
 
       <nav className="foot-row t-btn" aria-label={t.contact.eyebrow}>
-        <a className="link" href="#websites">
+        <SceneLink home={home} scene="websites" className="link">
           {t.contact.links.websites}
-        </a>
-        <a className="link" href="#apps">
+        </SceneLink>
+        <SceneLink home={home} scene="apps" className="link">
           {t.contact.links.apps}
-        </a>
-        <a className="link" href="#process">
+        </SceneLink>
+        <SceneLink home={home} scene="process" className="link">
           {t.contact.links.process}
-        </a>
+        </SceneLink>
         <span className="spacer" />
         <a className="link" href="#top">
           {t.ui.backToTop}

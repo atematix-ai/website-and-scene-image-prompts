@@ -1,13 +1,26 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, type ComponentProps } from "react";
 import { useLocale } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { setSound, useSound } from "@/lib/sound";
+import { tideTo } from "@/lib/tide";
+import { armSound, setSound, useSound } from "@/lib/sound";
 import { company, type SiteCopy } from "@/content/site";
-import { ButtonLink } from "./Buttons";
 
-export function Header({ t }: { t: SiteCopy }) {
+/**
+ * A link to a scene of the home page: an in-page anchor on the home page
+ * (the film travels there), a link home everywhere else.
+ */
+export function SceneLink({
+  home,
+  scene,
+  ...rest
+}: { home: boolean; scene: string } & Omit<ComponentProps<"a">, "href">) {
+  if (home) return <a href={`#${scene}`} {...rest} />;
+  return <Link prefetch={false} href={{ pathname: "/", hash: scene }} {...rest} />;
+}
+
+export function Header({ t, home = false }: { t: SiteCopy; home?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
 
@@ -18,9 +31,9 @@ export function Header({ t }: { t: SiteCopy }) {
           {t.company.wordmark}
         </Link>
         <div className="header-actions">
-          <a href="#start" className="link t-btn header-start">
+          <SceneLink home={home} scene="start" className="link t-btn header-start">
             {t.ui.start}
-          </a>
+          </SceneLink>
           <button
             type="button"
             className="link t-btn header-menu"
@@ -30,7 +43,7 @@ export function Header({ t }: { t: SiteCopy }) {
             {t.ui.menu}
           </button>
           <SoundToggle t={t} />
-          <LangSwitch t={t} />
+          <LangSwitch t={t} home={home} />
         </div>
       </header>
 
@@ -53,16 +66,16 @@ export function Header({ t }: { t: SiteCopy }) {
               <span className="num t-mono" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <a href={row.href} className="name t-menu" onClick={close}>
+              <SceneLink home={home} scene={row.id} className="name t-menu" onClick={close}>
                 {row.name}
-              </a>
+              </SceneLink>
               <ul className="menu-sub" aria-label={row.name}>
                 {row.id === "websites" &&
                   t.websites.projects.map((p) => (
                     <li key={p.slug}>
-                      <a href="#websites" onClick={close}>
+                      <Link prefetch={false} href={`/work/${p.slug}`} onClick={close}>
                         {p.name}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 {row.id === "websites" && (
@@ -75,9 +88,9 @@ export function Header({ t }: { t: SiteCopy }) {
                 {row.id === "apps" &&
                   t.apps.projects.map((p) => (
                     <li key={p.slug}>
-                      <a href="#apps" onClick={close}>
+                      <Link prefetch={false} href={`/work/${p.slug}`} onClick={close}>
                         {p.name}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 {row.id === "apps" && (
@@ -90,9 +103,9 @@ export function Header({ t }: { t: SiteCopy }) {
                 {row.id === "process" &&
                   t.process.steps.map((s) => (
                     <li key={s.name}>
-                      <a href="#process" onClick={close}>
+                      <SceneLink home={home} scene="process" onClick={close}>
                         {s.name}
-                      </a>
+                      </SceneLink>
                     </li>
                   ))}
               </ul>
@@ -108,9 +121,9 @@ export function Header({ t }: { t: SiteCopy }) {
             {t.ui.whatsapp}&nbsp;&nbsp;<span dir="ltr">{company.whatsapp.display}</span>
           </a>
           <span className="spacer" />
-          <ButtonLink href="#start" variant="primary" onClick={close}>
-            {t.ui.start}
-          </ButtonLink>
+          <SceneLink home={home} scene="start" className="btn btn-primary t-btn" onClick={close}>
+            <span>{t.ui.start}</span>
+          </SceneLink>
         </div>
       </dialog>
     </>
@@ -119,6 +132,8 @@ export function Header({ t }: { t: SiteCopy }) {
 
 function SoundToggle({ t }: { t: SiteCopy }) {
   const on = useSound();
+  // A visitor who left sound on hears it from their first click or key press.
+  useEffect(() => armSound(), []);
   return (
     <button
       type="button"
@@ -138,7 +153,20 @@ function SoundToggle({ t }: { t: SiteCopy }) {
   );
 }
 
-function LangSwitch({ t }: { t: SiteCopy }) {
+/** The scene of the home page on screen now, to come back to it. */
+function sceneNow(): string | null {
+  const on = document.querySelector<HTMLElement>(".track[data-on]");
+  if (on) return on.id || null;
+  const mid = document.elementsFromPoint(innerWidth / 2, innerHeight / 2);
+  for (const el of mid) {
+    const track = el.closest<HTMLElement>(".track");
+    if (track) return track.id || null;
+  }
+  return null;
+}
+
+/** AR | EN. Switching keeps the page, and on the home page the scene. */
+function LangSwitch({ t, home }: { t: SiteCopy; home: boolean }) {
   const locale = useLocale();
   const pathname = usePathname();
   const other = locale === "ar" ? "en" : "ar";
@@ -153,7 +181,22 @@ function LangSwitch({ t }: { t: SiteCopy }) {
               {codes[code]}
             </span>
           ) : (
-            <Link prefetch={false} href={pathname} locale={other} lang={other} hrefLang={other} aria-label={t.ui.langSwitch}>
+            <Link
+              prefetch={false}
+              href={pathname}
+              locale={other}
+              lang={other}
+              hrefLang={other}
+              aria-label={t.ui.langSwitch}
+              data-tide="self"
+              onClick={(e) => {
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                // The same page in the other language, at the same scene.
+                const scene = home ? sceneNow() : null;
+                const url = new URL(e.currentTarget.href);
+                if (tideTo(url.pathname + (scene ? `#${scene}` : ""), true)) e.preventDefault();
+              }}
+            >
               {codes[code]}
             </Link>
           )}

@@ -1,30 +1,10 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { sceneOrder, type SiteCopy } from "@/content/site";
 import { useActiveScene, useMotionEnabled } from "@/lib/motion";
-
-const STILL = "nawwa:still";
-
-// Whether the visitor paused the motion: html[data-still], set before the
-// first paint by the head script, so the server always renders "Pause".
-const stillSubs = new Set<() => void>();
-const subStill = (fn: () => void) => {
-  stillSubs.add(fn);
-  return () => void stillSubs.delete(fn);
-};
-const isStill = () => document.documentElement.dataset.still === "1";
-const setStill = (still: boolean) => {
-  if (still) document.documentElement.dataset.still = "1";
-  else delete document.documentElement.dataset.still;
-  try {
-    if (still) localStorage.setItem(STILL, "1");
-    else localStorage.removeItem(STILL);
-  } catch {
-    /* the choice lasts for this visit only */
-  }
-  stillSubs.forEach((fn) => fn());
-};
+import { soundScene } from "@/lib/sound";
+import { MotionToggle } from "./MotionToggle";
 
 /**
  * Bottom-right: the scene counter, and the control that pauses the scenes'
@@ -36,7 +16,6 @@ export function SceneCounter({ t }: { t: SiteCopy }) {
   const film = useMotionEnabled();
   const active = useActiveScene();
   const [seen, setSeen] = useState(0);
-  const still = useSyncExternalStore(subStill, isStill, () => false);
 
   // Without the film, follow the scene that crosses the middle of the screen.
   useEffect(() => {
@@ -56,16 +35,13 @@ export function SceneCounter({ t }: { t: SiteCopy }) {
     return () => io.disconnect();
   }, [film]);
 
-  const toggle = () => setStill(!still);
-
   const index = film ? Math.max(0, sceneOrder.indexOf(active as never)) : seen;
   const id = sceneOrder[index];
+  // The scene on screen chooses the sound's layer.
+  useEffect(() => soundScene(id), [id]);
   return (
     <div className="scene-counter t-mono">
-      <button type="button" className="motion-toggle t-mono" onClick={toggle}>
-        <span className="motion-icon" aria-hidden="true" data-still={still || undefined} />
-        {still ? t.ui.playMotion : t.ui.pauseMotion}
-      </button>
+      <MotionToggle t={t} />
       <span className="count" aria-hidden="true">
         <span className="name">{t.scenes[id]}</span>
         <span>
