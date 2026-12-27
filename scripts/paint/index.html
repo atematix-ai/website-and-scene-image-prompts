@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>painter</title></head><body>
+<script>window.SCENES = {};</script>
+<script src="lib.js"></script>
+<script src="scenes/hero.js"></script>
+<script src="scenes/passage.js"></script>
+<script src="scenes/websites.js"></script>
+<script src="scenes/apps.js"></script>
+<script src="scenes/process.js"></script>
+<script src="scenes/desk.js"></script>
+<script src="scenes/dawn.js"></script>
+<script>
+window.paint = async (name, W, H, mode, fmt, q) => {
+  const res = SCENES[name](W, H, mode);
+  const out = {}; let meta = null;
+  for (const [k, c] of Object.entries(res)) {
+    if (k === '__meta') { meta = c; continue; }
+    out[k] = c.toDataURL(fmt, q);
+  }
+  return { out, meta };
+};
+</script></body></html>
