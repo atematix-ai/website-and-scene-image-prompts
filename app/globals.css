@@ -30,6 +30,7 @@
   --font-body-stack: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
   --font-mono-stack: var(--font-jetbrains), ui-monospace, Menlo, monospace;
   --font-arabic-stack: var(--font-plex-arabic), "Geeza Pro", Tahoma, sans-serif;
+  --font-hand-stack: var(--font-kalam), "Bradley Hand", "Segoe Print", cursive;
 }
 
 [dir="rtl"] {
@@ -37,6 +38,7 @@
   --font-mono-stack: var(--font-jetbrains), var(--font-plex-arabic), ui-monospace, monospace;
   --font-display-stack: var(--font-plex-arabic), var(--font-instrument), Tahoma, sans-serif;
   --font-body-stack: var(--font-plex-arabic), var(--font-manrope), Tahoma, sans-serif;
+  --font-hand-stack: var(--font-ruqaa), var(--font-kalam), cursive;
 }
 
 @media (max-width: 767px) {
@@ -1332,32 +1334,92 @@ html[data-returning] .threshold {
   translate: 0 -46%;
 }
 
+/* The lens is a drum of facets: each face holds one app's screen, and the
+   drum turns by --rot facets. Only the face toward the viewer is lit. */
 .lens-screen {
   --h: 0.31;
+  --R: calc(var(--lr) * 62cqw);
   block-size: calc(var(--h) * 100cqh);
   aspect-ratio: 9 / 19.5;
-  border-radius: 9% / 4.2%;
-  overflow: hidden;
-  box-shadow:
-    0 0 0 1px rgba(255, 226, 176, 0.55),
-    0 0 30px 6px rgba(255, 176, 74, 0.45),
-    0 0 90px 30px rgba(255, 150, 60, 0.22);
+  perspective: calc(var(--R) * 5);
+  pointer-events: none;
 }
 
-.lens-screen::after {
+.lens-drum {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--R) * -1)) rotateY(calc(var(--rot, 0) * -120deg * var(--flip)));
+}
+
+.lens-face {
+  --lit: 1;
+  position: absolute;
+  inset: 0;
+  border-radius: 9% / 4.2%;
+  overflow: hidden;
+  container-type: size;
+  backface-visibility: hidden;
+  transform: rotateY(calc(var(--i) * 120deg * var(--flip))) translateZ(var(--R));
+  box-shadow:
+    0 0 0 1px rgba(255, 226, 176, calc(0.12 + 0.43 * var(--lit))),
+    0 0 30px 6px rgba(255, 176, 74, calc(0.45 * var(--lit))),
+    0 0 90px 30px rgba(255, 150, 60, calc(0.22 * var(--lit)));
+}
+
+/* Fresnel rings over the glass, and the dimming of faces turned away */
+.lens-face::before,
+.lens-face::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.lens-face::before {
+  z-index: 1;
   background:
     repeating-radial-gradient(circle at 50% 46%, transparent 0 7px, rgba(200, 105, 28, 0.08) 8px 9px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.16), transparent 30%, transparent 70%, rgba(200, 105, 28, 0.18));
   mix-blend-mode: multiply;
 }
 
-.lens-screen > div {
-  block-size: 100%;
-  container-type: size;
+.lens-face::after {
+  z-index: 2;
+  background: #160b03;
+  opacity: calc((1 - var(--lit)) * 0.82);
+}
+
+.lens-handle {
+  inline-size: calc(var(--w) * 100cqw);
+  block-size: calc(var(--h) * 100cqh);
+  padding: 0;
+  border: 0;
+  border-radius: 46% / 22%;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lens-handle[data-dragging] {
+  cursor: grabbing;
+}
+
+.lens-handle:focus-visible ~ .hint-lens {
+  opacity: 1;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .lens-screen {
+    --R: calc(var(--mlr) * 62cqw);
+  }
+  .lens-handle {
+    inline-size: calc(var(--mw) * 100cqw);
+    block-size: calc(var(--mh) * 100cqh);
+  }
 }
 
 .lens-tabs {
@@ -1927,7 +1989,7 @@ html[data-returning] .threshold {
 
 .lever .arm {
   transform: rotate(var(--a));
-  transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .lever .arm path {
@@ -2665,6 +2727,21 @@ html.motion-ready .track:not([data-on]) > .scene {
   pointer-events: none;
 }
 
+/* Hotspots switch pointer events back on for themselves; not while hidden. */
+html.motion-ready .track:not([data-on]) > .scene * {
+  pointer-events: none;
+}
+
+/* Tracks overlap by a screen (each pins under the one before), so a track's
+   own box must never catch the pointer: only the scene on screen does. */
+html.motion-ready .track {
+  pointer-events: none;
+}
+
+html.motion-ready .track[data-on] > .scene {
+  pointer-events: auto;
+}
+
 /* --- The camera ----------------------------------------------------------
    The plate and the hotspot stage of a scene move as one, scaled around the
    scene's focus point. --cam-* come from the scene's timeline; --px/--py
@@ -3369,4 +3446,405 @@ html.motion-ready .motion-toggle {
   display: flex;
   align-items: baseline;
   gap: 14px;
+}
+
+/* =========================================================================
+   Interactions (step 4)
+   ========================================================================= */
+
+/* --- Hero: touch the water, hold the Ring ------------------------------- */
+
+/* The ripple canvas covers the sea below the horizon. It stays hidden (and
+   costs nothing) until a ripple is alive. */
+.hl-water {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(var(--hz) * 100%) 0;
+  inline-size: 100%;
+  block-size: calc((1 - var(--hz)) * 100%);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.hl-water[data-live] {
+  visibility: visible;
+}
+
+/* The Ring's loose panes: drawn in the Ring's own layer, so they move with it. */
+.hl-panes {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  visibility: hidden;
+}
+
+[dir="rtl"] .hl-panes {
+  scale: -1 1;
+}
+
+.hl-ring[data-open] .hl-panes {
+  visibility: visible;
+}
+
+/* While the panes are out, the layer keeps only the Ring's reflection. */
+.hl-ring[data-open] img {
+  clip-path: inset(calc(var(--hz) * 100%) 0 0 0);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .hl-water {
+    inset-block-start: calc(var(--mhz) * 100%);
+    block-size: calc((1 - var(--mhz)) * 100%);
+  }
+  .hl-ring[data-open] img {
+    clip-path: inset(calc(var(--mhz) * 100%) 0 0 0);
+  }
+}
+
+.ring-hold {
+  inline-size: calc(var(--w) * 100%);
+  block-size: calc(var(--h) * 100%);
+  padding: 0;
+  border: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ring-hold:active {
+  cursor: grabbing;
+}
+
+.ring-hold:focus-visible {
+  outline-offset: 6px;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .ring-hold {
+    inline-size: calc(var(--mw) * 100%);
+    block-size: calc(var(--mh) * 100%);
+  }
+}
+
+/* Hints: tiny slate labels that surface after four idle seconds, once per
+   interaction (they go for good after it is used). */
+.idle-hint {
+  color: var(--slate);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(2, 3, 10, 0.95), 0 0 2px rgba(2, 3, 10, 0.9);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.idle-hint::before {
+  content: "";
+  display: inline-block;
+  inline-size: 4px;
+  block-size: 4px;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+html[data-idle] .track[data-on] .idle-hint:not([data-used]),
+html[data-idle]:not(.motion-ready) .idle-hint:not([data-used]),
+.ring-hold:focus-visible ~ .hint-ring {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-water {
+    display: none;
+  }
+}
+
+/* --- Websites: the tide drains, a wave brings each district --------------- */
+
+.scene-websites {
+  --tide: 0;
+}
+
+.districts {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  isolation: isolate;
+}
+
+.scene-websites[data-full] .districts,
+.scene-websites[data-drained] .tide {
+  visibility: hidden;
+}
+
+.district {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+
+.district[data-on] {
+  opacity: 1;
+}
+
+.district[data-wave] {
+  z-index: 1;
+  transition: none;
+}
+
+.wave-clip {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  overflow: hidden;
+}
+
+.wave-in {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 100cqw;
+}
+
+.wave-crest {
+  display: none;
+}
+
+/* The new district rides in behind a wave front: the box slides across while
+   its picture holds still, and the box's leading edge is a wave. */
+@media (prefers-reduced-motion: no-preference) {
+  .district[data-wave] .wave-clip {
+    inline-size: 112cqw;
+    -webkit-mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0L55 0C85 62 85 188 55 250C25 312 25 438 55 500C85 562 85 688 55 750C25 812 25 938 55 1000L0 1000Z'/%3E%3C/svg%3E");
+    mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0L55 0C85 62 85 188 55 250C25 312 25 438 55 500C85 562 85 688 55 750C25 812 25 938 55 1000L0 1000Z'/%3E%3C/svg%3E");
+    -webkit-mask-size: calc(100% - 12cqw) 100%, 12cqw 100%;
+    mask-size: calc(100% - 12cqw) 100%, 12cqw 100%;
+    -webkit-mask-position: left top, right top;
+    mask-position: left top, right top;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    animation: wave-clip 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  [dir="rtl"] .district[data-wave] .wave-clip {
+    -webkit-mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M100 0L45 0C15 62 15 188 45 250C75 312 75 438 45 500C15 562 15 688 45 750C75 812 75 938 45 1000L100 1000Z'/%3E%3C/svg%3E");
+    mask-image: linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M100 0L45 0C15 62 15 188 45 250C75 312 75 438 45 500C15 562 15 688 45 750C75 812 75 938 45 1000L100 1000Z'/%3E%3C/svg%3E");
+    -webkit-mask-position: right top, left top;
+    mask-position: right top, left top;
+  }
+  .district[data-wave] .wave-in {
+    animation: wave-in 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .district[data-wave] .wave-crest {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 12cqw;
+    background: linear-gradient(
+      to right,
+      transparent 20%,
+      rgba(150, 172, 225, 0.16) 48%,
+      rgba(205, 220, 255, 0.42) 62%,
+      rgba(232, 240, 255, 0.6) 68%,
+      transparent 80%
+    );
+  }
+  [dir="rtl"] .district[data-wave] .wave-crest {
+    background: linear-gradient(
+      to left,
+      transparent 20%,
+      rgba(150, 172, 225, 0.16) 48%,
+      rgba(205, 220, 255, 0.42) 62%,
+      rgba(232, 240, 255, 0.6) 68%,
+      transparent 80%
+    );
+  }
+}
+
+@keyframes wave-clip {
+  from {
+    translate: calc(-112cqw * var(--flip)) 0;
+  }
+}
+
+@keyframes wave-in {
+  from {
+    translate: calc(112cqw * var(--flip)) 0;
+  }
+}
+
+/* The sea's surface: a box that slides down with the tide while its picture
+   stays put, so the water line falls through the frame. */
+.tide,
+.tide-in {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.tide {
+  overflow: hidden;
+  translate: 0 calc(var(--tide) * 100%);
+}
+
+.tide-in {
+  z-index: auto;
+  translate: 0 calc(var(--tide) * -100%);
+}
+
+/* The falling water line: a bright lip with spray above it */
+.tide-edge {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 4cqh;
+  background: linear-gradient(to bottom, rgba(215, 228, 255, 0.6), rgba(140, 165, 220, 0.2) 30%, transparent);
+  box-shadow: 0 -2px 22px 2px rgba(170, 195, 250, 0.3);
+  opacity: clamp(0, var(--tide) * 20, 1);
+  pointer-events: none;
+}
+
+/* Water pouring down the towers just above the line, and wet stone shining
+   where it has left. Fades out a while after the tide stops moving. */
+.falls {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  block-size: 46%;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  translate: 0 calc(var(--tide) * 100cqh);
+  opacity: 0;
+  transition: opacity 2.6s ease;
+  background: linear-gradient(to bottom, transparent, rgba(150, 175, 230, 0.08) 55%, rgba(195, 214, 252, 0.2));
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3%, rgba(0, 0, 0, 0.3) 3% 7%, #000 7% 9.5%, rgba(0, 0, 0, 0.15) 9.5% 16%, #000 16% 17%);
+  mask-image: repeating-linear-gradient(90deg, #000 0 3%, rgba(0, 0, 0, 0.3) 3% 7%, #000 7% 9.5%, rgba(0, 0, 0, 0.15) 9.5% 16%, #000 16% 17%);
+}
+
+.scene-websites[data-draining] .falls {
+  opacity: 1;
+  transition-duration: 0.3s;
+}
+
+.falls i {
+  position: absolute;
+  inset: -120px 0 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 11px,
+    rgba(205, 222, 255, 0.2) 11px 12px,
+    transparent 12px 23px,
+    rgba(205, 222, 255, 0.11) 23px 25px,
+    transparent 25px 41px
+  );
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 44px, transparent 44px 120px);
+  mask-image: repeating-linear-gradient(to bottom, #000 0 44px, transparent 44px 120px);
+}
+
+.falls i + i {
+  inset-inline-start: 6px;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .falls i {
+    animation: falls 0.55s linear infinite;
+  }
+  .falls i + i {
+    animation-duration: 0.8s;
+  }
+}
+
+@keyframes falls {
+  to {
+    translate: 0 120px;
+  }
+}
+
+.copy-websites-surface {
+  opacity: clamp(0, 1 - var(--tide) * 2.4, 1);
+}
+
+.copy-websites-city {
+  opacity: clamp(0, (var(--tide) - 0.5) * 2.6, 1);
+}
+
+/* --- Signal desk: the lever, the dial light, the ink ---------------------- */
+
+.dial-grip {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dial[data-dragging] .dial-grip {
+  cursor: grabbing;
+}
+
+.dial[data-dragging] .lever .arm {
+  transition: none;
+}
+
+/* A lamp behind the dial glass that travels to the chosen sector */
+.dial-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  rotate: var(--a);
+  transition: rotate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[dir="rtl"] .dial-light {
+  rotate: calc(var(--a) * -1);
+}
+
+.dial[data-dragging] .dial-light {
+  transition: none;
+}
+
+.dial-light::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 18%;
+  inset-inline-start: 50%;
+  inline-size: 26%;
+  aspect-ratio: 1;
+  translate: calc(-50% * var(--flip)) -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 244, 214, 0.95),
+    rgba(255, 196, 100, 0.55) 32%,
+    rgba(255, 140, 40, 0.2) 62%,
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+
+/* Answers are written in ink */
+.page :is(input, textarea) {
+  font-family: var(--font-hand-stack);
+  font-size: max(1.0625rem, 1.2em);
+  color: #1f2d57;
+}
+
+.page .log-contact input {
+  font-size: max(1rem, 1.1em);
 }

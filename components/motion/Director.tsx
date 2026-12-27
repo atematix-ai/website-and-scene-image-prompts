@@ -185,7 +185,7 @@ function start() {
       requestAnimationFrame(() => root.classList.remove("traveling"));
     }, 380);
   };
-  motion.setScroller((id, at) => {
+  motion.setScroller((id, at, done) => {
     const i = ids.indexOf(id);
     if (i < 0) return;
     if (at === undefined) return travel(i);
@@ -193,6 +193,7 @@ function start() {
       duration: 1.1,
       easing: easeInOutCubic,
       force: true,
+      onComplete: () => done?.(),
     });
   });
 

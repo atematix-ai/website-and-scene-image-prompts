@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The static preview export (scripts/export-preview.mjs).
+    "preview/**",
   ]),
 ]);
 

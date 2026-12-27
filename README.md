@@ -10,13 +10,12 @@ prompts for the final scene images in
 
 ## Status
 
-Build steps 1 to 3 of the brief are done: tokens, fonts, header, menu and
+Build steps 1 to 4 of the brief are done: tokens, fonts, header, menu and
 buttons; every scene as a still full-screen composition on desktop and phone;
-and the scroll film (pinned scenes, camera moves, transitions, living layers).
-Not built yet:
+the scroll film (pinned scenes, camera moves, transitions, living layers); and
+the interactions (ripples, holding the Ring, lowering the tide, turning the
+lens, the lever and the logbook ink). Not built yet:
 
-- step 4, the interactions in their animated form: ripples, holding the Ring,
-  lowering the tide, rotating the lens and the lever form.
 - the inner pages (`/work/[project]`, `/how/websites`, `/how/apps`) and the 404
   page. The links to them already exist.
 - sound (the toggle only saves the visitor's choice) and 3D.
@@ -44,6 +43,7 @@ npm run build      # production build, then: npm start
 | `components/` | Header and menu, buttons, Noury's guide, preloader, scene counter |
 | `components/scenes/` | One component per scene, plus their living layers (`Ambient.tsx`) |
 | `components/motion/`, `lib/choreo.ts` | The scroll film: the director and each scene's camera move |
+| `lib/hero-fx.ts` | The hero's ripples (WebGL) and the Ring's glass panes (canvas) |
 | `app/globals.css` | Tokens, type scale and all styles |
 | `i18n/`, `proxy.ts` | Language routing (next-intl) |
 | `public/scenes/` | Scene images: `name.webp` is 16:9, `name-m.webp` is 9:16 |
@@ -84,3 +84,22 @@ counter stops them and is remembered.
 
 With reduced motion, a short screen or no JavaScript, the page is the still
 stack of scenes, with no pinning, no parallax and the text shown at once.
+
+## Interactions
+
+- Hero: a press on the sea sends ripples through the reflection
+  (`lib/hero-fx.ts`, one WebGL canvas that only runs while a ripple lives).
+  Pressing and holding the Ring, by mouse, touch, Space or Enter, spreads its
+  glass panes; letting go brings them back. Small hints appear after four idle
+  seconds (`lib/idle.ts`).
+- Websites: scrolling through the scene, or "Lower the tide", drains the sea;
+  each project is a district, and changing project sends a wave across.
+- Apps: scrolling, dragging the lens, clicking it, or the arrow keys turn the
+  lens one facet at a time.
+- Signal desk: drag the lever or use the three choices under it; the dial
+  light follows. Answers are written in a handwriting face (Kalam, and Aref
+  Ruqaa in Arabic). The simple form is always one link away.
+
+Every interaction has a keyboard and a single-press way to do it. With
+reduced motion, the results show without the travel (the tide drops, the lens
+turns, the panes cross-fade) and the ripples are off.

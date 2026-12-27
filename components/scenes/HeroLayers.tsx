@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { plates } from "@/content/scenes";
+import { heroFx } from "@/lib/hero-fx";
 
 const { desktop: D, mobile: M } = plates.hero;
 
@@ -19,14 +20,20 @@ const LAYERS = [
  * layers once the page has loaded, so they move apart with the pointer and
  * the camera. The plate stays the first thing to load (it is the LCP image);
  * the layers follow when the network is quiet. With reduced motion they are
- * never fetched.
+ * fetched only if the visitor reaches for the Ring (heroFx.want()).
+ *
+ * Two canvases ride on the layers: the sea's ripples, between the Ring and
+ * the fog, and the Ring's loose panes, inside the Ring's own layer so they
+ * move with it. lib/hero-fx.ts draws both.
  */
 export function HeroLayers() {
   const box = useRef<HTMLDivElement>(null);
   const [load, setLoad] = useState(false);
 
   useEffect(() => {
-    if (!document.documentElement.classList.contains("motion")) return;
+    const now = () => setLoad(true);
+    window.addEventListener("nawwa:layers", now, { once: true });
+    if (!document.documentElement.classList.contains("motion")) return () => window.removeEventListener("nawwa:layers", now);
     let idle = 0;
     const go = () => {
       const ric = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
@@ -35,6 +42,7 @@ export function HeroLayers() {
     if (document.readyState === "complete") go();
     else window.addEventListener("load", go, { once: true });
     return () => {
+      window.removeEventListener("nawwa:layers", now);
       window.removeEventListener("load", go);
       (window.cancelIdleCallback ?? window.clearTimeout)(idle);
     };
@@ -46,28 +54,47 @@ export function HeroLayers() {
     const imgs = [...el.querySelectorAll("img")];
     let alive = true;
     Promise.all(imgs.map((i) => i.decode().catch(() => undefined))).then(() => {
-      if (alive) el.closest(".stage")?.setAttribute("data-layers", "");
+      const stage = el.closest<HTMLElement>(".stage");
+      if (!alive || !stage) return;
+      stage.setAttribute("data-layers", "");
+      const q = <T extends Element>(s: string) => el.querySelector<T>(s)!;
+      heroFx.attach({
+        stage,
+        ringBox: q<HTMLElement>(".hl-ring"),
+        sky: q<HTMLImageElement>(".hl-sky img"),
+        ring: q<HTMLImageElement>(".hl-ring img"),
+        water: q<HTMLCanvasElement>(".hl-water"),
+        panes: q<HTMLCanvasElement>(".hl-panes"),
+      });
     });
     return () => {
       alive = false;
+      heroFx.detach();
     };
   }, [load]);
 
   return (
-    <div ref={box} className="hero-layers">
+    <div
+      ref={box}
+      className="hero-layers"
+      style={{ "--hz": D.horizon, "--mhz": M.horizon } as CSSProperties}
+    >
       {LAYERS.map((l) => (
-        <div
-          key={l.name}
-          className={`hl hl-${l.name}`}
-          style={{ "--ox": l.o[0], "--oy": l.o[1], "--mox": l.mo[0], "--moy": l.mo[1] } as CSSProperties}
-        >
-          {load ? (
-            <picture>
-              <source media="(max-aspect-ratio: 1/1)" srcSet={`/scenes/hero-${l.name}-m.webp`} />
-              <img src={`/scenes/hero-${l.name}.webp`} alt="" decoding="async" />
-            </picture>
-          ) : null}
-        </div>
+        <Fragment key={l.name}>
+          {l.name === "fog" && load ? <canvas className="hl-water" aria-hidden="true" /> : null}
+          <div
+            className={`hl hl-${l.name}`}
+            style={{ "--ox": l.o[0], "--oy": l.o[1], "--mox": l.mo[0], "--moy": l.mo[1] } as CSSProperties}
+          >
+            {load ? (
+              <picture>
+                <source media="(max-aspect-ratio: 1/1)" srcSet={`/scenes/hero-${l.name}-m.webp`} />
+                <img src={`/scenes/hero-${l.name}.webp`} alt="" decoding="async" />
+              </picture>
+            ) : null}
+            {l.name === "ring" && load ? <canvas className="hl-panes" aria-hidden="true" /> : null}
+          </div>
+        </Fragment>
       ))}
     </div>
   );

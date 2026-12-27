@@ -4,6 +4,7 @@ import { Stage } from "../Stage";
 import { ButtonLink } from "../Buttons";
 import { Track } from "../Track";
 import { HeroLayers } from "./HeroLayers";
+import { HeroTouch } from "./HeroTouch";
 import { Fog, Glow } from "./Ambient";
 import { plates } from "@/content/scenes";
 
@@ -25,7 +26,9 @@ export function Hero({ t }: { t: SiteCopy }) {
             {D.lamp && M.lamp ? <Glow at={D.lamp} mAt={M.lamp} size={0.03} /> : null}
           </>
         }
-      />
+      >
+        <HeroTouch hints={t.hero.hints} help={t.hero.ringHelp} />
+      </Stage>
       <div className="copy copy-hero">
         <h1 id="hero-title" className="t-h1">
           <Lines text={t.hero.title} />

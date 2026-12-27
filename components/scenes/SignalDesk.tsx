@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { company, type SiteCopy } from "@/content/site";
 import { plates } from "@/content/scenes";
 import { hot, vars } from "@/lib/hot";
@@ -15,6 +15,9 @@ const KINDS: Kind[] = ["website", "app", "both"];
 
 // Sector centres on the telegraph dial, between the painted dividers.
 const sectorAngles = D.dial.sectors.slice(0, 3).map((a, i) => (a + D.dial.sectors[i + 1]) / 2);
+const armDeg = (rad: number) => `${(rad * 180) / Math.PI + 90}deg`;
+const ARM_MIN = sectorAngles[0] - 0.18;
+const ARM_MAX = sectorAngles[2] + 0.18;
 
 type Values = { what: string; who: string; when: string; budget: string; name: string; email: string; phone: string };
 const EMPTY: Values = { what: "", who: "", when: "", budget: "", name: "", email: "", phone: "" };
@@ -48,6 +51,45 @@ export function SignalDesk({ t }: { t: SiteCopy }) {
   const [q, setQ] = useState(0);
   const [sent, setSent] = useState(false);
   const simple = useRef<HTMLDialogElement>(null);
+  const dial = useRef<HTMLFieldSetElement>(null);
+  const grip = useRef<{ moved: boolean } | null>(null);
+
+  // The lever can be pulled: the arm follows the pointer around the dial and
+  // drops into the nearest sector. The radios underneath stay the real control.
+  const leverAngle = (e: PointerEvent) => {
+    const r = dial.current!.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) * (document.documentElement.dir === "rtl" ? -1 : 1);
+    let a = Math.atan2(e.clientY - (r.top + r.height / 2), dx);
+    if (a > Math.PI / 2) a -= 2 * Math.PI; // the lower left belongs with the left end
+    return Math.min(ARM_MAX, Math.max(ARM_MIN, a));
+  };
+  const nearest = (a: number) =>
+    sectorAngles.reduce((best, s, i) => (Math.abs(s - a) < Math.abs(sectorAngles[best] - a) ? i : best), 0);
+  const onGripDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button > 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    grip.current = { moved: false };
+  };
+  const onGripMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!grip.current || !dial.current) return;
+    grip.current.moved = true;
+    dial.current.setAttribute("data-dragging", "");
+    dial.current.style.setProperty("--a", armDeg(leverAngle(e)));
+  };
+  const onGripUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (!grip.current || !dial.current) return;
+    grip.current = null;
+    const k = KINDS[nearest(leverAngle(e))];
+    dial.current.removeAttribute("data-dragging");
+    dial.current.style.setProperty("--a", armDeg(sectorAngles[KINDS.indexOf(k)]));
+    setKind(k);
+  };
+  const onGripCancel = () => {
+    if (!grip.current || !dial.current) return;
+    grip.current = null;
+    dial.current.removeAttribute("data-dragging");
+    dial.current.style.setProperty("--a", armDeg(sectorAngles[KINDS.indexOf(kind)]));
+  };
 
   const set = (k: keyof Values) => (e: { target: { value: string } }) => {
     setValues((v) => ({ ...v, [k]: e.target.value }));
@@ -173,14 +215,25 @@ export function SignalDesk({ t }: { t: SiteCopy }) {
       >
         {/* The telegraph: a real radio group set into the dial */}
         <fieldset
+          ref={dial}
           className="hot dial"
           style={hot([D.dial.x, D.dial.y], [M.dial.x, M.dial.y], {
             "--r": D.dial.r,
             "--mr": M.dial.r,
-            "--a": `${(sectorAngles[KINDS.indexOf(kind)] * 180) / Math.PI + 90}deg`,
+            "--a": armDeg(sectorAngles[KINDS.indexOf(kind)]),
           })}
         >
           <legend className="visually-hidden">{s.lever}</legend>
+          <span className="dial-light" aria-hidden="true" />
+          <div
+            className="dial-grip"
+            aria-hidden="true"
+            onPointerDown={onGripDown}
+            onPointerMove={onGripMove}
+            onPointerUp={onGripUp}
+            onPointerCancel={onGripCancel}
+            onLostPointerCapture={onGripCancel}
+          />
           <svg className="lever" viewBox="-50 -50 100 100" aria-hidden="true">
             <g className="arm">
               <path d="M-2.6 12 L-1.3 -21 L0 -25 L1.3 -21 L2.6 12 Z" />

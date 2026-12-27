@@ -1,6 +1,6 @@
 import { FILM } from "@/lib/film";
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Manrope, JetBrains_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Instrument_Sans, Manrope, JetBrains_Mono, IBM_Plex_Sans_Arabic, Kalam, Aref_Ruqaa } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -15,6 +15,15 @@ const arabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "600"],
   variable: "--font-plex-arabic",
+  display: "swap",
+  preload: false,
+});
+// Handwriting for the logbook's ink. Only fetched once someone writes in it.
+const hand = Kalam({ subsets: ["latin"], weight: "400", variable: "--font-kalam", display: "swap", preload: false });
+const handArabic = Aref_Ruqaa({
+  subsets: ["arabic"],
+  weight: "400",
+  variable: "--font-ruqaa",
   display: "swap",
   preload: false,
 });
@@ -75,7 +84,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className={`${instrument.variable} ${manrope.variable} ${mono.variable} ${arabic.variable}`}
+      className={`${instrument.variable} ${manrope.variable} ${mono.variable} ${arabic.variable} ${hand.variable} ${handArabic.variable}`}
       suppressHydrationWarning
     >
       <head>

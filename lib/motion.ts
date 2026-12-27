@@ -22,7 +22,7 @@ const enabledSubs = new Set<Fn>();
 const activeSubs = new Set<Fn>();
 const progressSubs = new Map<string, Set<ProgressFn>>();
 const lastProgress = new Map<string, number>();
-let goTo: ((scene: string, at?: number) => void) | null = null;
+let goTo: ((scene: string, at?: number, done?: () => void) => void) | null = null;
 
 const sub = (set: Set<Fn>) => (fn: Fn) => {
   set.add(fn);
@@ -52,9 +52,10 @@ export const motion = {
     if (p !== undefined) fn(p);
     return () => void set.delete(fn);
   },
-  /** Scroll to a point (0..1) of a scene's pinned stretch. */
-  scrollToScene(id: string, at?: number) {
-    goTo?.(id, at);
+  /** Scroll to a point (0..1) of a scene's pinned stretch. `done` runs when
+   *  the scroll arrives (not if another scroll takes over). */
+  scrollToScene(id: string, at?: number, done?: () => void) {
+    goTo?.(id, at, done);
   },
   setScroller(fn: typeof goTo) {
     goTo = fn;

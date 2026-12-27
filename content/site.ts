@@ -122,6 +122,7 @@ const en = {
     primary: "See the work",
     secondary: "Start a project",
     hints: { water: "Touch the water", ring: "Hold the Ring" },
+    ringHelp: "Press and hold to spread the Ring's glass panes in the air. Let go to bring them back.",
   },
   passage: {
     title: "Everything starts below the surface.",
@@ -168,6 +169,8 @@ const en = {
     selector: "Choose an app",
     screensLabel: "Screens",
     turn: "Turn the lens",
+    turnKeys: "Drag it, or use the left and right arrow keys.",
+    position: "{name}, {i} of {n}",
     projects: [
       {
         slug: "dorak",
@@ -474,6 +477,7 @@ const ar: SiteCopy = {
     primary: "شاهد أعمالنا",
     secondary: "ابدأ مشروعًا",
     hints: { water: "المس الماء", ring: "اضغط على الحلقة مطوّلًا" },
+    ringHelp: "اضغط مطوّلًا لتتفرّق ألواح الحلقة الزجاجية في الهواء، ثم اتركها لتعود إلى مكانها.",
   },
   passage: {
     title: "كل شيء يبدأ تحت السطح.",
@@ -520,6 +524,8 @@ const ar: SiteCopy = {
     selector: "اختر تطبيقًا",
     screensLabel: "الشاشات",
     turn: "أدِر العدسة",
+    turnKeys: "اسحبها، أو استخدم مفتاحي السهم الأيمن والأيسر.",
+    position: "{name}، {i} من {n}",
     projects: [
       {
         slug: "dorak",
