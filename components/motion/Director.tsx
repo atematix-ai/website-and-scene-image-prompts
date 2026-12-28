@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { motion } from "@/lib/motion";
-import { FILM, VEIL } from "@/lib/film";
+import { FILM, GPU_KEY, VEIL } from "@/lib/film";
 import { choreograph } from "@/lib/choreo";
 
 /** Below this distance |t| the veil covers the screen completely. */
@@ -19,19 +19,43 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2
  * timeline (GSAP ScrollTrigger), which frame is on screen, the transition
  * veils between scenes, text reveals, in-page links, and pointer parallax.
  * Renders nothing. With reduced motion it never starts and the page stays a
- * plain stack of still scenes.
+ * plain stack of still scenes. On a weak GPU (html.lite, see GPU_CHECK) it
+ * never starts either; and if the film runs but cannot hold its frame rate,
+ * it steps down to that same lite page, staying on the scene in view.
  */
 export function Director() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    const root = document.documentElement;
+    if (root.classList.contains("lite")) return;
     const mm = gsap.matchMedia();
-    mm.add(FILM, () => start());
-    return () => mm.revert();
+    let down = 0;
+    const stepDown = () => {
+      down = window.setTimeout(() => {
+        const scene = document.querySelector<HTMLElement>(".track[data-on]")?.dataset.scene;
+        mm.revert();
+        root.classList.add("lite");
+        try {
+          sessionStorage.setItem(GPU_KEY, "lite");
+        } catch {}
+        if (scene) document.querySelector(`.track[data-scene="${scene}"]`)?.scrollIntoView({ block: "start" });
+      });
+    };
+    mm.add(FILM, (context) => start(context, stepDown));
+    return () => {
+      clearTimeout(down);
+      mm.revert();
+    };
   }, []);
   return null;
 }
 
-function start() {
+/** Frame gaps (ms) above which the film is judged too slow for this device:
+ *  the middle gap of the first 90 frames drawn while scrolling. */
+const SLOW_FRAME = 45;
+const JUDGE_FRAMES = 90;
+
+function start(context: gsap.Context, stepDown: () => void) {
   const root = document.documentElement;
   root.classList.add("motion");
   (window as unknown as { __nawwaFilm?: boolean }).__nawwaFilm = true;
@@ -75,23 +99,47 @@ function start() {
   };
   measure();
 
-  // One camera timeline per scene, scrubbed by its pinned stretch.
-  tracks.forEach((track, i) => {
+  // One camera timeline per scene, scrubbed by its pinned stretch. Setting
+  // one up reads the scene's styles, so they are built as needed: the scene
+  // on screen and its neighbours at once, the rest one per idle moment.
+  const built = tracks.map(() => false);
+  const build = (i: number) => {
+    if (i < 0 || i > last || built[i]) return;
+    built[i] = true;
+    const track = tracks[i];
     const span = Math.max(0.1, lens[i] - 1);
-    const tl = choreograph(ids[i], track, {
-      intro: i ? VEIL / span : 0,
-      outro: i < last ? VEIL / span : 0,
+    context.add(() => {
+      const tl = choreograph(ids[i], track, {
+        intro: i ? VEIL / span : 0,
+        outro: i < last ? VEIL / span : 0,
+      });
+      if (!tl) return;
+      ScrollTrigger.create({
+        trigger: track,
+        start: "top top",
+        // the stretch while the frame is pinned: track height less one screen
+        end: () => `+=${Math.max(1, track.offsetHeight - tracks[0].offsetHeight / lens[0])}`,
+        scrub: true,
+        animation: tl,
+      });
     });
-    if (!tl) return;
-    ScrollTrigger.create({
-      trigger: track,
-      start: "top top",
-      // the stretch while the frame is pinned: track height less one screen
-      end: () => `+=${Math.max(1, track.offsetHeight - tracks[0].offsetHeight / lens[0])}`,
-      scrub: true,
-      animation: tl,
-    });
-  });
+  };
+  const near = (i: number) => {
+    build(i);
+    build(i + 1);
+    build(i - 1);
+  };
+  let idleId = 0;
+  const later = (fn: () => void) =>
+    typeof requestIdleCallback === "function"
+      ? requestIdleCallback(fn, { timeout: 2000 })
+      : setTimeout(fn, 150) as unknown as number;
+  const buildRest = () => {
+    const i = built.indexOf(false);
+    if (i < 0) return;
+    build(i);
+    idleId = later(buildRest);
+  };
 
   // Has the visitor entered (closed the threshold)? The hero copy waits for it.
   let entered = !!root.dataset.returning || !document.querySelector("dialog.threshold[open]");
@@ -119,6 +167,7 @@ function start() {
     let a = 0;
     for (let i = 1; i < tracks.length; i++) if (s >= tops[i] - 0.5) a = i;
     if (a !== current) {
+      near(a);
       if (current >= 0) tracks[current].removeAttribute("data-on");
       tracks[a].setAttribute("data-on", "");
       current = a;
@@ -266,7 +315,31 @@ function start() {
     gsap.ticker.add(follow);
   }
 
+  // Frame-rate guard: judged once, on frames drawn while the film scrolls
+  // (gaps over 250ms are a hidden tab or a stall, not the frame rate).
+  let forced = false;
+  try {
+    forced = localStorage.getItem(GPU_KEY) === "ok";
+  } catch {}
+  const gaps: number[] = [];
+  let lastFrame = 0;
+  const watch = () => {
+    const now = performance.now();
+    if (lastFrame && Math.abs(lenis.velocity) > 0.5) {
+      const gap = now - lastFrame;
+      if (gap < 250) gaps.push(gap);
+      if (gaps.length >= JUDGE_FRAMES) {
+        gsap.ticker.remove(watch);
+        gaps.sort((a, b) => a - b);
+        if (gaps[gaps.length >> 1] > SLOW_FRAME) stepDown();
+      }
+    }
+    lastFrame = now;
+  };
+  if (!forced) gsap.ticker.add(watch);
+
   // Ready: hidden frames, copy waiting for its reveal.
+  near(tops.findLastIndex((top) => scrollY >= top - 0.5));
   ScrollTrigger.refresh();
   root.classList.add("motion-ready");
   motion.setEnabled(true);
@@ -277,9 +350,12 @@ function start() {
   const arrive = requestAnimationFrame(() => {
     if (location.hash && location.hash !== "#main") onPop();
   });
+  idleId = later(buildRest);
 
   return () => {
     cancelAnimationFrame(arrive);
+    if (typeof cancelIdleCallback === "function") cancelIdleCallback(idleId);
+    clearTimeout(idleId);
     motion.setEnabled(false);
     motion.setScroller(null);
     history.scrollRestoration = restoration;
@@ -293,6 +369,7 @@ function start() {
     document.removeEventListener("focusin", onFocus);
     gsap.ticker.remove(raf);
     gsap.ticker.remove(follow);
+    gsap.ticker.remove(watch);
     lenis.destroy();
     tracks.forEach((t) => {
       t.removeAttribute("data-on");

@@ -136,6 +136,20 @@ const en = {
     start: "The signal desk",
     contact: "First dawn",
   } satisfies Record<SceneId, string>,
+  /** Short descriptions of each painted scene, read in place of the picture. */
+  alts: {
+    hero: "Night at sea: a tiny figure with an amber lamp stands in a narrow boat beneath a colossal broken ring of dark glass.",
+    passage: "Passing through the ring: huge sheets of dark glass slide by, their edges lit amber, the black sea beyond.",
+    "web-surface": "From high above, the small boat floats on a still black sea. Far below the surface, a sunken city glows amber.",
+    "web-city-1": "The sea has drained from a wet stone city. A giant ceramic coffee cup, steaming in warm drizzle, towers over a tiny figure.",
+    "web-city-2": "The sea has drained from a wet stone city. A giant ornate key stands upright under a clear night, a tiny figure at its foot.",
+    "web-city-3": "The sea has drained from a wet stone city. A giant wooden chair stands in dust falling through moonlight, a tiny figure looking up.",
+    "app-lensroom": "Inside a lighthouse lantern room at night: a lens three times a person's height glows amber above a tiny figure.",
+    "process-locks": "Five giant canal locks climb a black cliff at night. The lower chambers glow amber; a small boat waits in the second.",
+    "contact-desk": "A ship's bridge at night: a brass engine telegraph beside an open logbook under a small amber lamp, rain on the window.",
+    "footer-dawn": "First dawn from high above: a thin warm line on the horizon, a glowing harbour, and a boat's golden wake across the sea.",
+    lost: "A small boat alone in thick fog, its amber lamp the only light.",
+  },
   hero: {
     title: "Websites and apps. Built like worlds.",
     text: "Nawwa Studio is a studio in Alexandria. We design and build both, end to end.",
@@ -380,6 +394,8 @@ const en = {
     send: "Send",
     sendWhatsapp: "Send on WhatsApp",
     simple: "Use the simple form",
+    /** Shown when scripts are off, in place of the lever, logbook and form. */
+    noscript: "Write to us at {email}, or on {whatsapp}.",
     simpleTitle: "The simple form",
     logbook: "Logbook",
     errors: {
@@ -737,6 +753,19 @@ const ar: SiteCopy = {
     start: "مكتب الإشارة",
     contact: "أول الفجر",
   },
+  alts: {
+    hero: "ليلٌ في البحر: شخص صغير يحمل مصباحًا كهرمانيًا يقف في قارب ضيق تحت حلقة هائلة مكسورة من الزجاج الداكن.",
+    passage: "عبورٌ داخل الحلقة: ألواح ضخمة من الزجاج الداكن تنزلق بجوارنا، حوافها مضيئة بالكهرمان، والبحر الأسود خلفها.",
+    "web-surface": "من أعلى، قارب صغير على بحر أسود ساكن، وفي الأعماق تحت السطح مدينة غارقة تتوهج بلون الكهرمان.",
+    "web-city-1": "انحسر البحر عن مدينة حجرية مبتلة. فنجان قهوة خزفي عملاق يتصاعد منه البخار تحت رذاذ دافئ، وعند قدمه شخص صغير.",
+    "web-city-2": "انحسر البحر عن مدينة حجرية مبتلة. مفتاح مزخرف عملاق يقف منتصبًا في ليلة صافية، وعند قدمه شخص صغير.",
+    "web-city-3": "انحسر البحر عن مدينة حجرية مبتلة. كرسي خشبي عملاق وسط غبار يتساقط في ضوء القمر، وشخص صغير ينظر إليه.",
+    "app-lensroom": "داخل غرفة فانوس منارة ليلًا: عدسة أطول من الإنسان بثلاث مرات تتوهج بالكهرمان فوق شخص صغير.",
+    "process-locks": "خمسة أهوسة عملاقة تصعد جرفًا أسود في الليل. الغرف السفلى مضيئة بالكهرمان، وقارب صغير ينتظر في الثانية.",
+    "contact-desk": "غرفة قيادة سفينة ليلًا: تلغراف محركات نحاسي بجانب دفتر سفينة مفتوح تحت مصباح كهرماني صغير، والمطر على النافذة.",
+    "footer-dawn": "أول الفجر من علوٍّ شاهق: خيط دافئ رفيع على الأفق، وميناء مضيء، وأثر ذهبي طويل يتركه قارب عبر البحر.",
+    lost: "قارب صغير وحيد في ضباب كثيف، ومصباحه الكهرماني هو الضوء الوحيد.",
+  },
   hero: {
     title: "مواقع وتطبيقات. مبنية كالعوالم.",
     text: "نوّة ستوديو في الإسكندرية. نصمّم ونبني الاثنين، من البداية إلى النهاية.",
@@ -981,6 +1010,7 @@ const ar: SiteCopy = {
     send: "أرسل",
     sendWhatsapp: "أرسل عبر واتساب",
     simple: "استخدم النموذج البسيط",
+    noscript: "اكتب لنا على {email}، أو على {whatsapp}.",
     simpleTitle: "النموذج البسيط",
     logbook: "دفتر السفينة",
     errors: {

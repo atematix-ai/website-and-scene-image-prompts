@@ -156,6 +156,7 @@ export function Apps({ t }: { t: SiteCopy }) {
     <Track id="apps" scene="apps" len={LEN} into="fog" labelledBy="apps-title">
       <Stage
         plate="app-lensroom"
+        alt={t.alts["app-lensroom"]}
         focus={{ x: 0.6, y: 0.5 }}
         mobileFocus={{ x: 0.5, y: 0.3 }}
         fx={
@@ -229,7 +230,7 @@ export function Apps({ t }: { t: SiteCopy }) {
           {a.turn}
         </span>
 
-        <div className="hot lens-tabs" style={hot([D.lens.x, D.lens.bottom + 0.06], [M.lens.x, M.lens.bottom - 0.005])}>
+        <div className="hot lens-tabs" style={hot([D.lens.x, D.lens.bottom + 0.06], [M.lens.x, M.lens.bottom - 0.05])}>
           <span className="t-mono lens-tabs-label">{a.screensLabel}</span>
           <div className="lens-tab-row">
             {project.screens.map((s, i) => (

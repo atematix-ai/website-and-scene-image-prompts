@@ -15,6 +15,7 @@ export function Hero({ t }: { t: SiteCopy }) {
     <Track id="hero" scene="hero" len={2.3} labelledBy="hero-title">
       <Stage
         plate="hero"
+        alt={t.alts.hero}
         focus={{ x: 0.6, y: 0.55 }}
         mobileFocus={{ x: 0.45, y: 0.4 }}
         priority

@@ -6,6 +6,8 @@ import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { company, getSite } from "@/content/site";
 import { RouteTide } from "@/components/motion/RouteTide";
+import { shareCard } from "@/lib/meta";
+import { GPU_CHECK } from "@/lib/film";
 import "../globals.css";
 
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
@@ -32,6 +34,9 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+// Only the two languages exist: any other first segment is a 404.
+export const dynamicParams = false;
+
 export const viewport: Viewport = {
   themeColor: "#02030A",
   colorScheme: "dark",
@@ -52,15 +57,16 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
       title: t.meta.title,
       description: t.meta.description,
       locale: locale === "ar" ? "ar_EG" : "en_US",
-      images: [{ url: "/scenes/hero.webp", width: 2560, height: 1440 }],
+      images: shareCard(locale).openGraph,
     },
+    twitter: { ...shareCard(locale).twitter, title: t.meta.title, description: t.meta.description },
   };
 }
 
 // Runs before the first paint on every page: skip the threshold for return
-// visitors and keep motion paused if they paused it. (The home page lays
-// itself out as a film with its own script: see FilmBoot.)
-const boot = `(function(){var d=document.documentElement;try{if(localStorage.getItem("nawwa:visited"))d.dataset.returning="1";if(localStorage.getItem("nawwa:still"))d.dataset.still="1"}catch(e){}})()`;
+// visitors, keep motion paused if they paused it, and judge the GPU. (The home
+// page lays itself out as a film with its own script: see FilmBoot.)
+const boot = `(function(){var d=document.documentElement;try{if(localStorage.getItem("nawwa:visited"))d.dataset.returning="1";if(localStorage.getItem("nawwa:still"))d.dataset.still="1"}catch(e){}${GPU_CHECK}})()`;
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
@@ -87,7 +93,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <noscript>
-          <style>{`.threshold{display:none!important}`}</style>
+          {/* Without scripts: no entry screen, the city already drained so its
+              projects show, the lever, logbook and simple form (which
+              need scripts) give way to plain email and WhatsApp links, the
+              scene counter, menu and sound (all scripts) are not shown, and
+              the language switch stays in the header on phones too. The
+              [hidden] override sits in Tailwind's base layer: an !important
+              rule in a layer outranks an unlayered one. */}
+          <style>{`.threshold,.copy-websites-surface .button-row,.copy-websites-city .raise,.simple-link,.logbook,.scene-counter,.header-menu,.sound-toggle{display:none!important}.site-header .lang-switch{display:inline-flex!important}.scene-websites{--tide:1!important}@layer base{.copy-websites-city[hidden]{display:block!important}}`}</style>
         </noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
       </head>

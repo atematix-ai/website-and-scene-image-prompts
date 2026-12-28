@@ -11,7 +11,7 @@
   --steel: #24344f;
   --moon: #f0f4ff;
   --mist: #c3cbdd;
-  --slate: #8a94ab;
+  --slate: #99a3b8;
   --champagne: #e9dec4;
   --amber: #ffb04a;
   --ember: #c8691c;
@@ -442,6 +442,12 @@ button {
   gap: 24px;
   block-size: var(--header-h);
   padding-inline: var(--margin);
+  text-shadow: 0 0 3px var(--void), 0 1px 10px rgba(2, 3, 10, 0.8);
+}
+
+/* buttons do not inherit text-shadow from the browser's own styles */
+.site-header button {
+  text-shadow: inherit;
 }
 
 .site-header::before {
@@ -561,9 +567,31 @@ button {
   background: var(--hairline);
 }
 
+/* The menu's own language switch shows on phones only (see below). */
+.menu .lang-switch {
+  display: none;
+}
+
+.menu-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Phones: "Start a project" stays in the header on every screen; the
+   language switch moves into the menu, and the sound toggle keeps its bars. */
 @media (max-width: 767px) {
   .header-start {
+    white-space: nowrap;
+  }
+  .site-header {
+    gap: 12px;
+  }
+  .site-header .lang-switch {
     display: none;
+  }
+  .menu .lang-switch {
+    display: inline-flex;
   }
   .sound-toggle .label {
     position: absolute;
@@ -574,7 +602,24 @@ button {
     white-space: nowrap;
   }
   .header-actions {
-    gap: 18px;
+    gap: 16px;
+  }
+}
+
+/* The narrowest phones: a tighter wordmark and smaller labels. */
+@media (max-width: 379px) {
+  .site-header > .t-wordmark {
+    letter-spacing: 0.36em;
+    margin-inline-end: -0.36em;
+  }
+  :lang(ar) .site-header > .t-wordmark {
+    margin-inline-end: 0;
+  }
+  .header-actions {
+    gap: 14px;
+  }
+  .header-actions .t-btn {
+    font-size: 0.75rem;
   }
 }
 
@@ -854,7 +899,8 @@ dialog::backdrop {
 }
 
 .concept-tag {
-  display: inline-flex;
+  display: flex;
+  inline-size: fit-content;
   align-items: center;
   gap: 8px;
   color: var(--slate);
@@ -878,7 +924,8 @@ dialog::backdrop {
   z-index: 40;
   pointer-events: none;
   opacity: 0.075;
-  mix-blend-mode: screen;
+  /* The noise is pure white, where "screen" and plain blending give the same
+     pixels; plain blending spares the GPU a second pass over every frame. */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -891,6 +938,8 @@ dialog::backdrop {
   align-items: baseline;
   gap: 14px;
   color: var(--slate);
+  /* It floats over every scene, lamp-lit desk included. */
+  text-shadow: 0 0 3px var(--void), 0 0 6px var(--void), 0 1px 10px rgba(2, 3, 10, 0.9);
   pointer-events: none;
 }
 
@@ -963,6 +1012,12 @@ dialog::backdrop {
 .gull-eye {
   fill: #9fd4ff;
   filter: drop-shadow(0 0 3px #6fbfff);
+}
+
+/* Noury blinks now and then (see Gull.tsx): a class set for a moment by a
+   timer, because an animation inside an SVG restyles the page every frame. */
+.gull-button[data-blink] .gull-eye {
+  opacity: 0.1;
 }
 
 .guide-panel {
@@ -1447,6 +1502,7 @@ html[data-returning] .threshold {
   border: 0;
   background: none;
   color: var(--mist);
+  text-shadow: 0 0 3px var(--void), 0 1px 8px rgba(2, 3, 10, 0.9);
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 6px;
@@ -1541,7 +1597,7 @@ html[data-returning] .threshold {
 }
 
 .as-b {
-  color: var(--ink-soft);
+  color: #4b3c2f;
   font-size: 3.2cqh;
 }
 
@@ -1551,12 +1607,12 @@ html[data-returning] .threshold {
   padding: 0.3cqh 2.4cqw;
   border-radius: 99px;
   background: rgba(200, 105, 28, 0.16);
-  color: #7b3f0f;
+  color: #552a08;
   font-size: 2.8cqh;
 }
 
 .as-sub {
-  color: var(--ink-soft);
+  color: #4b3c2f;
   font-size: 3.4cqh;
 }
 
@@ -1802,6 +1858,8 @@ html[data-returning] .threshold {
   border-block-start: 1px solid var(--hairline);
   background: none;
   color: var(--slate);
+  /* masks the thin falls that pass behind the numbers on phones */
+  text-shadow: 0 0 3px var(--void), 0 0 6px var(--void);
   text-align: start;
   font-size: 0.875rem;
   line-height: 1.25;
@@ -1955,6 +2013,15 @@ html[data-returning] .threshold {
   color: var(--champagne);
 }
 
+.nojs-contact {
+  margin-block-start: 18px;
+  color: var(--mist);
+}
+
+.nojs-contact .link {
+  color: var(--champagne);
+}
+
 .simple-link::after {
   scale: 1 1;
   opacity: 0.45;
@@ -2025,12 +2092,27 @@ html[data-returning] .threshold {
   min-block-size: 44px;
   min-inline-size: 44px;
   padding-inline: 6px;
-  color: rgba(43, 26, 10, 0.72);
+  color: #2a1708;
   font-size: clamp(0.625rem, 0.78cqw, 0.875rem);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.12em;
   cursor: pointer;
   transition: color 0.3s;
+}
+
+/* Each order is painted on a small ivory enamel plate, as on a real engine
+   telegraph: the brass rim runs dark towards its top, the enamel does not. */
+.dial-plate {
+  padding: 0.3em 0.55em 0.25em 0.67em;
+  border-radius: 3px;
+  background: linear-gradient(#f1e6cc, #dccaa2);
+  box-shadow:
+    inset 0 0 0 1px rgba(110, 72, 26, 0.55),
+    0 1px 2px rgba(20, 10, 2, 0.45);
+}
+
+:lang(ar) .dial-plate {
+  padding-inline: 0.6em;
 }
 
 .dial-opt label:hover {
@@ -2039,9 +2121,16 @@ html[data-returning] .threshold {
 
 .dial-opt input:checked + label {
   color: #140a02;
+}
+
+.dial-opt input:checked + label .dial-plate {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
+  text-underline-offset: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(110, 72, 26, 0.7),
+    0 0 0 2px rgba(255, 176, 74, 0.5),
+    0 1px 2px rgba(20, 10, 2, 0.45);
 }
 
 .dial-opt input:focus-visible + label {
@@ -2056,6 +2145,9 @@ html[data-returning] .threshold {
   flex-direction: column;
   inline-size: calc(var(--pw) * 100cqw);
   block-size: calc(var(--ph) * 100cqh);
+  /* the lamp's pool of light on the paper, so the ink reads before the
+     lamp is fully up */
+  background: radial-gradient(ellipse 100% 90% at 50% 36%, rgba(255, 240, 212, 0.42), rgba(255, 238, 205, 0.28) 60%, transparent 100%);
   color: var(--ink);
   font-size: clamp(0.8125rem, 0.95cqw, 1.0625rem);
   line-height: 1.35;
@@ -2065,7 +2157,7 @@ html[data-returning] .threshold {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: #5e4a33;
+  color: #1d150d;
   font-size: clamp(0.625rem, 0.72cqw, 0.8125rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2093,11 +2185,14 @@ html[data-returning] .threshold {
 
 .page .hint {
   margin-block-start: 0.6em;
-  color: #54412c;
+  color: #36281a;
 }
 
+/* Paddings are shares of the page itself (a % would be of the whole stage). */
 .log-left {
-  padding-inline-start: 7%;
+  padding-inline-start: calc(var(--pw) * 8cqw);
+  /* keeps the top line off the dark fold of the book (4% of the page) */
+  padding-inline-end: calc(var(--pw) * 4cqw);
 }
 
 .log-steps {
@@ -2402,7 +2497,7 @@ html[data-returning] .threshold {
   padding-inline: 18px;
   border-radius: 999px;
   border: 1px solid rgba(233, 222, 196, 0.45);
-  background: rgba(2, 3, 10, 0.3);
+  background: rgba(2, 3, 10, 0.55);
   color: var(--champagne);
   font-size: 0.75rem;
   transition: border-color 0.3s, color 0.3s;
@@ -2430,7 +2525,8 @@ html[data-returning] .threshold {
 
 .whatsapp {
   margin-block-start: 4px;
-  color: var(--slate);
+  color: var(--mist);
+  text-shadow: 0 0 3px var(--void), 0 0 7px var(--void), 0 1px 12px rgba(2, 3, 10, 0.9);
 }
 
 .whatsapp .link:hover {
@@ -2463,8 +2559,18 @@ html[data-returning] .threshold {
   padding-inline: 9px 6px;
   color: var(--mist);
   white-space: nowrap;
-  text-shadow: 0 1px 8px rgba(2, 3, 10, 0.95);
+  text-shadow: 0 0 2px var(--void), 0 0 4px var(--void), 0 1px 10px rgba(2, 3, 10, 0.95);
   transition: color 0.3s;
+}
+
+/* The wake runs flat through Behance's buoy and rises through YouTube's:
+   their names sit just above and just below it. */
+.buoy:nth-child(3) .t-mono {
+  translate: 0 -0.95em;
+}
+
+.buoy:nth-child(4) .t-mono {
+  translate: 0 0.95em;
 }
 
 .buoy .float {
@@ -2525,6 +2631,25 @@ html[data-returning] .threshold {
   .copy-websites-city {
     inset-block-end: 9svh;
   }
+  /* A lower-third scrim: on a phone the copy covers the busiest part of
+     the picture (lit windows, the falls). */
+  :is(.copy-websites-city, .copy-apps, .copy-process-steps)::before {
+    inset: -14svh calc(-1 * var(--margin)) -12svh;
+    background: linear-gradient(to bottom, rgba(2, 3, 10, 0), rgba(2, 3, 10, 0.68) 22%, rgba(2, 3, 10, 0.78));
+  }
+  /* the lens's screen buttons sit just above this copy: keep them clear */
+  .copy-apps::before {
+    inset-block-start: -2svh;
+    background: linear-gradient(to bottom, rgba(2, 3, 10, 0), rgba(2, 3, 10, 0.68) 9%, rgba(2, 3, 10, 0.78));
+  }
+  /* In portrait the counter sits over lit things (the desk, the lens):
+     give it, pause control included, a dark pill. */
+  html .scene-counter {
+    align-items: center;
+    padding-inline: 8px 14px;
+    border-radius: 999px;
+    background: rgba(2, 3, 10, 0.6);
+  }
   .copy-websites-city .case-selector {
     display: flex;
     flex-wrap: wrap;
@@ -2566,6 +2691,11 @@ html[data-returning] .threshold {
   .copy-apps .case .t-body {
     display: none;
   }
+  /* one row for the tag and the link, to keep the copy short */
+  .copy-apps .concept-tag {
+    display: inline-flex;
+    margin-inline-end: 18px;
+  }
   .copy-apps .button-row .btn,
   .copy-websites-city .button-row .btn {
     padding-inline: 16px;
@@ -2579,6 +2709,12 @@ html[data-returning] .threshold {
   }
   .lens-tabs-label {
     display: none;
+  }
+  /* On a phone the screen buttons sit on the lens's lit base. */
+  html .lens-tab-row {
+    padding-inline: 4px;
+    border-radius: 999px;
+    background: rgba(2, 3, 10, 0.64);
   }
   .copy-process {
     inset-block-start: calc(var(--header-h) + 2svh);
@@ -2648,8 +2784,10 @@ html[data-returning] .threshold {
   .email-row {
     flex-direction: column;
   }
+  /* Links, then the copyright line, then the pause control and counter:
+     three rows, so none runs under another. */
   .foot-row {
-    inset-block-end: 48px;
+    inset-block-end: 74px;
     column-gap: 18px;
     font-size: 0.6875rem;
   }
@@ -2657,7 +2795,7 @@ html[data-returning] .threshold {
     display: none;
   }
   .foot-note {
-    inset-block-end: 24px;
+    inset-block-end: 56px;
   }
   .foot-note .rights {
     display: none;
@@ -2709,6 +2847,43 @@ html.motion .track {
 
 html.motion .track:not([data-scene="hero"]) {
   margin-block-start: -100svh;
+}
+
+/* Render only the visible scene: the browser skips styling, laying out and
+   painting a track until it comes within reach of the screen. Each track's
+   size is set above, so nothing shifts; its contents stay in the page, the
+   tab order and find-in-page. */
+html.motion .track {
+  content-visibility: auto;
+}
+
+/* --- Lite: a weak or missing GPU ----------------------------------------
+   The still stack of scenes (see GPU_CHECK), each fading up out of the dark as
+   it comes into view and back down as it leaves. Native scroll-driven
+   animations only, on opacity: they run off the main thread, and where they
+   are missing the stills simply stand, which is already a finished page. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes lite-in {
+      from {
+        opacity: 0.08;
+      }
+    }
+
+    @keyframes lite-out {
+      to {
+        opacity: 0.08;
+      }
+    }
+
+    html.lite .track > .scene {
+      animation:
+        lite-in auto linear backwards,
+        lite-out auto linear forwards;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%, exit 10% exit 90%;
+    }
+  }
 }
 
 html.motion .track > .scene {
@@ -3014,7 +3189,6 @@ html.traveling .veil-travel {
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 214, 170, 0.09), rgba(255, 180, 110, 0.035) 45%, transparent);
-  mix-blend-mode: screen;
   opacity: 0;
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
@@ -3262,7 +3436,6 @@ html.motion-ready .lock[data-state="active"] .lock-boat {
   transform-origin: 0 50%;
   background: linear-gradient(to right, rgba(255, 226, 180, 0.11), rgba(255, 210, 160, 0.04) 45%, transparent 85%);
   clip-path: polygon(0 47%, 100% 0, 100% 100%, 0 53%);
-  mix-blend-mode: screen;
   rotate: calc(-12deg * var(--flip));
 }
 
@@ -3284,7 +3457,6 @@ html.motion-ready .lock[data-state="active"] .lock-boat {
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 196, 120, 0.3), rgba(255, 150, 60, 0.1) 50%, transparent);
-  mix-blend-mode: screen;
   opacity: 0.8;
 }
 
@@ -3295,7 +3467,6 @@ html.motion-ready .lock[data-state="active"] .lock-boat {
   inset-block-start: calc(var(--hy) * 100% - 30%);
   block-size: 60%;
   background: radial-gradient(ellipse 55% 45% at 50% 50%, rgba(255, 168, 92, 0.26), rgba(255, 120, 60, 0.06) 55%, transparent 75%);
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 
@@ -3308,6 +3479,9 @@ html.motion-ready .lock[data-state="active"] .lock-boat {
 @media (prefers-reduced-motion: no-preference) {
   :is(html.motion-ready, html.living) .fog > span {
     animation: drift 90s linear infinite;
+  }
+  [dir="rtl"]:is(html.motion-ready, html.living) .fog > span {
+    animation-name: drift-rtl;
   }
   :is(html.motion-ready, html.living) .fog > span + span {
     animation-duration: 140s;
@@ -3328,8 +3502,11 @@ html.motion-ready .lock[data-state="active"] .lock-boat {
   :is(html.motion-ready, html.living) .beam {
     animation: sweep 16s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
   }
+  [dir="rtl"]:is(html.motion-ready, html.living) .beam {
+    animation-name: sweep-rtl;
+  }
   :is(html.motion-ready, html.living) .fx-glow[data-kind="flicker"] {
-    animation: flicker 4.3s steps(1, end) infinite;
+    animation: flicker 4.3s linear infinite;
   }
   :is(html.motion-ready, html.living) .fx-glow[data-kind="breathe"] {
     animation: breathe 7s ease-in-out infinite alternate;
@@ -3337,20 +3514,26 @@ html.motion-ready .lock[data-state="active"] .lock-boat {
   :is(html.motion-ready, html.living) .fx-glow[data-kind="shimmer"] {
     animation: shimmer 5.5s ease-in-out infinite alternate;
   }
-  :is(html.motion-ready, html.living) .gull-eye {
-    animation: blink 6.5s steps(1, end) infinite;
-  }
 
   /* Still outside the scene on screen, and when paused. */
   html.motion-ready .track:not([data-on]) .alive,
-  :is(html.motion-ready, html.living)[data-still] :is(.alive, .gull-eye) {
+  :is(html.motion-ready, html.living)[data-still] .alive {
     animation-play-state: paused;
   }
 }
 
+/* Keyframes hold plain values, one set per direction: a value that reads a
+   custom property keeps the animation off the compositor, so the browser
+   would restyle the page on every frame. */
 @keyframes drift {
   to {
-    transform: translate3d(calc(-50% * var(--flip)), 0, 0);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes drift-rtl {
+  to {
+    transform: translate3d(50%, 0, 0);
   }
 }
 
@@ -3374,18 +3557,27 @@ html.motion-ready .lock[data-state="active"] .lock-boat {
 
 @keyframes sweep {
   to {
-    transform: rotate(calc(22deg * var(--flip)));
+    transform: rotate(22deg);
   }
 }
 
+@keyframes sweep-rtl {
+  to {
+    transform: rotate(-22deg);
+  }
+}
+
+/* Held values with near-instant jumps between them, run linearly: a stepped
+   timing function would keep the flicker off the compositor. */
 @keyframes flicker {
-  0%, 100% { opacity: 0.85; }
-  7% { opacity: 0.62; }
-  9% { opacity: 0.9; }
-  41% { opacity: 0.74; }
-  44% { opacity: 0.88; }
-  71% { opacity: 0.66; }
-  73% { opacity: 0.84; }
+  0%, 6.9% { opacity: 0.85; }
+  7%, 8.9% { opacity: 0.62; }
+  9%, 40.9% { opacity: 0.9; }
+  41%, 43.9% { opacity: 0.74; }
+  44%, 70.9% { opacity: 0.88; }
+  71%, 72.9% { opacity: 0.66; }
+  73%, 99.9% { opacity: 0.84; }
+  100% { opacity: 0.85; }
 }
 
 @keyframes breathe {
@@ -3398,11 +3590,6 @@ html.motion-ready .lock[data-state="active"] .lock-boat {
   to { opacity: 0.95; transform: translate3d(3%, 0, 0) scaleX(1.06); }
 }
 
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  96% { opacity: 1; }
-  97.5% { opacity: 0.1; }
-}
 
 /* --- Pause motion -------------------------------------------------------- */
 
@@ -3414,7 +3601,8 @@ html.motion-ready .lock[data-state="active"] .lock-boat {
   padding: 0 2px;
   border: 0;
   background: none;
-  color: var(--slate);
+  color: var(--mist);
+  text-shadow: 0 0 3px var(--void), 0 1px 10px rgba(2, 3, 10, 0.9);
   font-size: 0.75rem;
   pointer-events: auto;
   transition: color 0.3s var(--ease);
@@ -3759,11 +3947,14 @@ html[data-idle]:not(.motion-ready) .idle-hint:not([data-used]),
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .falls i {
+  html.motion-ready .falls i {
     animation: falls 0.55s linear infinite;
   }
-  .falls i + i {
+  html.motion-ready .falls i + i {
     animation-duration: 0.8s;
+  }
+  html.motion-ready .track:not([data-on]) .falls i {
+    animation-play-state: paused;
   }
 }
 
@@ -4028,7 +4219,7 @@ html[data-idle]:not(.motion-ready) .idle-hint:not([data-used]),
   --ws-ink: #2a1d14;
   --ws-soft: #e6d7c2;
   --ws-accent: #8a4b23;
-  --ws-muted: rgba(42, 29, 20, 0.58);
+  --ws-muted: rgba(42, 29, 20, 0.7);
   border-radius: 10px;
   overflow: hidden;
   container-type: inline-size;
@@ -4047,7 +4238,7 @@ html[data-idle]:not(.motion-ready) .idle-hint:not([data-used]),
   --ws-ink: #10233a;
   --ws-soft: #d4dee6;
   --ws-accent: #1f6f8b;
-  --ws-muted: rgba(16, 35, 58, 0.58);
+  --ws-muted: rgba(16, 35, 58, 0.7);
 }
 
 .web-screen[data-site="korsi"] {
@@ -4055,7 +4246,7 @@ html[data-idle]:not(.motion-ready) .idle-hint:not([data-used]),
   --ws-ink: #24221e;
   --ws-soft: #dcd2c2;
   --ws-accent: #5f6b2e;
-  --ws-muted: rgba(36, 34, 30, 0.58);
+  --ws-muted: rgba(36, 34, 30, 0.7);
 }
 
 .ws-bar {
@@ -4590,6 +4781,7 @@ html[data-idle]:not(.motion-ready) .idle-hint:not([data-used]),
 }
 
 .case-link {
+  display: inline-block;
   margin-block-start: 6px;
   color: var(--champagne);
 }
@@ -4871,6 +5063,9 @@ html[data-idle]:not(.motion-ready) .idle-hint:not([data-used]),
 @media (prefers-reduced-motion: no-preference) {
   :is(html.motion-ready, html.living) .lost-bank > span {
     animation: drift 80s linear infinite;
+  }
+  [dir="rtl"]:is(html.motion-ready, html.living) .lost-bank > span {
+    animation-name: drift-rtl;
   }
   :is(html.motion-ready, html.living) .lost-bank > span + span {
     animation-duration: 120s;

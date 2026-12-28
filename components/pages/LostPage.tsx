@@ -29,6 +29,7 @@ export function LostPage({ t }: { t: SiteCopy }) {
         <section className="scene lost" aria-labelledby="page-title">
           <Stage
             plate="hero-sky"
+            alt={t.alts.lost}
             focus={{ x: 0.5, y: 0.62 }}
             mobileFocus={{ x: 0.42, y: 0.5 }}
             priority

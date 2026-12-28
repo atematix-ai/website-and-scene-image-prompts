@@ -21,6 +21,7 @@ export function HowPage({ t, kind }: { t: SiteCopy; kind: "websites" | "apps" })
         <section className="scene how-open" aria-labelledby="page-title">
           <Stage
             plate="process-locks"
+            alt={t.alts["process-locks"]}
             focus={{ x: 0.62, y: 0.6 }}
             mobileFocus={{ x: 0.55, y: 0.5 }}
             priority

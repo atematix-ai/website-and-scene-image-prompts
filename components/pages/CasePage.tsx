@@ -26,11 +26,12 @@ export function allProjects(t: SiteCopy): Entry[] {
 
 /** A project's district: its city block under the tide, or the lens room
  *  with its screen lit in the glass. */
-function District({ p, priority = false }: { p: Entry; priority?: boolean }) {
+function District({ p, alt, priority = false }: { p: Entry; alt?: string; priority?: boolean }) {
   if (p.kind === "websites")
     return (
       <Stage
         plate={p.plate}
+        alt={alt}
         focus={{ x: 0.5, y: 0.55 }}
         mobileFocus={{ x: 0.5, y: 0.45 }}
         priority={priority}
@@ -42,6 +43,7 @@ function District({ p, priority = false }: { p: Entry; priority?: boolean }) {
   return (
     <Stage
       plate="app-lensroom"
+      alt={alt}
       focus={{ x: 0.6, y: 0.5 }}
       mobileFocus={{ x: 0.5, y: 0.3 }}
       priority={priority}
@@ -83,7 +85,7 @@ export function CasePage({ t, slug }: { t: SiteCopy; slug: string }) {
       <Header t={t} />
       <main id="main" tabIndex={-1} className="inner inner-case" data-kind={p.kind}>
         <section className="scene case-open" aria-labelledby="page-title">
-          <District p={p} priority />
+          <District p={p} alt={t.alts[p.kind === "websites" ? p.plate : "app-lensroom"]} priority />
           <div className="copy case-open-copy">
             <p className="t-eyebrow">{web ? t.work.website : t.work.app}</p>
             <h1 id="page-title" className="t-h1" tabIndex={-1}>
@@ -95,7 +97,7 @@ export function CasePage({ t, slug }: { t: SiteCopy; slug: string }) {
           </div>
         </section>
 
-        <section className="case-story" aria-label={p.name}>
+        <section className="case-story">
           <div className="story-row">
             <h2 className="t-eyebrow">{t.work.problem}</h2>
             <p className="story-problem">{c.problem}</p>

@@ -10,15 +10,15 @@ prompts for the final scene images in
 
 ## Status
 
-Build steps 1 to 5 of the brief are done: tokens, fonts, header, menu and
+All six build steps of the brief are done: tokens, fonts, header, menu and
 buttons; every scene as a still full-screen composition on desktop and phone;
 the scroll film (pinned scenes, camera moves, transitions, living layers); the
 interactions (ripples, holding the Ring, lowering the tide, turning the lens,
-the lever and the logbook ink); and sound, both languages on every page, and
-the inner pages (six case studies, how we build websites and apps, the 404).
+the lever and the logbook ink); sound, both languages on every page, and the
+inner pages (six case studies, how we build websites and apps, the 404); and
+the performance, accessibility and fallback pass (see below).
 Not built yet:
 
-- step 6, the performance, accessibility and fallback pass.
 - 3D, and recorded sound (the sound is synthesised in the browser, see below).
 - a server for the start-a-project form. It opens the visitor's email app or
   WhatsApp.
@@ -52,12 +52,14 @@ npm run build      # production build, then: npm start
 | `lib/hero-fx.ts` | The hero's ripples (WebGL) and the Ring's glass panes (canvas) |
 | `lib/audio.ts`, `lib/sound.ts` | The synthesised sound, and the visitor's sound choice that drives it |
 | `lib/tide.ts`, `components/motion/RouteTide.tsx` | The tide between pages (view transitions) and focus after a page change |
-| `lib/meta.ts` | Each page's title, description and language alternates |
+| `lib/meta.ts` | Each page's title, description, language alternates and share card |
+| `public/og/` | The share cards (1200x630, one per language), drawn by `scripts/og-image.mjs` |
 | `app/globals.css` | Tokens, type scale and all styles |
 | `i18n/`, `proxy.ts` | Language routing (next-intl) |
 | `public/scenes/` | Scene images: `name.webp` is 16:9, `name-m.webp` is 9:16 |
 | `scripts/paint/` | The code that painted the stand-in scene images |
 | `scripts/export-preview.mjs` | Builds a static copy of every page into `preview/` |
+| `scripts/og-image.mjs` | Draws the share cards from the running site (needs Playwright) |
 
 ## Scene images
 
@@ -91,8 +93,22 @@ camera move. Fog, rain, dust, beams and lamp light are in
 `components/scenes/Ambient.tsx`. The "Pause motion" control next to the scene
 counter stops them and is remembered.
 
-With reduced motion, a short screen or no JavaScript, the page is the still
-stack of scenes, with no pinning, no parallax and the text shown at once.
+With reduced motion, a short screen (a phone held sideways) or no JavaScript,
+the page is the still stack of scenes, with no pinning, no parallax and the
+text shown at once. Without JavaScript the city is already drained, so its
+projects show, and the lever and logbook give way to email and WhatsApp links.
+
+On a weak GPU the page is that still stack too, with each scene fading in and
+out of the dark as it passes (native scroll-driven animation, where the
+browser has it). The boot script in `components/motion/FilmBoot.tsx` judges
+the GPU before the first paint: weak means the visitor asked to save data, the
+device reports at most 1 GB of memory or 2 cores, there is no WebGL, or WebGL
+is drawn in software. If the film starts but cannot hold its frame rate (the
+middle frame of the first 90 drawn while scrolling takes over 45ms), the
+director steps down to the same page at the scene in view. The verdict lasts
+the visit. To force either version, set `nawwa:gpu` in local storage to `ok`
+(the film) or `lite`; headless browsers draw WebGL in software, so test
+scripts set `ok`.
 
 ## Interactions
 
@@ -133,10 +149,29 @@ mutes it.
 The brief names Howler.js and recorded sound; recordings can replace the
 synthesis later behind the same `soundScene`, `soundSet` and `soundCue` calls.
 
+## Performance and accessibility
+
+Measured on the production build (Lighthouse 13, home page): performance 92
+on mobile (simulated slow phone; LCP 2.3s, CLS 0) and 100 on desktop
+(LCP 0.7s), accessibility 100 on both. Lighthouse's browser draws WebGL in
+software, so these figures are for the weak-GPU version. The film builds each
+scene's timeline only when the scene comes near, renders only the tracks near
+the screen (`content-visibility: auto`), draws the hero's water at no more
+than 1.25x pixel density and its glass at 1.5x (the brief allows 1.75), and
+animates only `transform` and `opacity`.
+
+Every page passes axe (WCAG 2.2 AA), including the menu, the entry screen and
+the phone layouts. Text over the paintings was checked against the darkest
+tenth of the picture behind it at several scroll points, in both languages,
+from 360px phones to 1920px screens. Each scene's picture has a description
+for screen readers, in both languages. The phone header keeps "Start a
+project"; its language switch moves into the menu.
+
 ## Pages and languages
 
 Every page exists in English (`/en/…`) and Arabic (`/ar/…`), with its own
-title, description and language alternates. AR | EN in the header opens the
+title, description, language alternates and share card. AR | EN in the
+header (in the menu, on phones) opens the
 same page in the other language, and on the home page the same scene. Moving
 between pages keeps the sound playing: the next page rises over the last like
 a tide (a view transition; a plain change with reduced motion or in browsers

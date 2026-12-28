@@ -51,6 +51,7 @@ export function Dawn({ t, home = false }: { t: SiteCopy; home?: boolean }) {
     <Track as="footer" id="contact" scene="contact" len={1.7} into="dawn" labelledBy="contact-title">
       <Stage
         plate="footer-dawn"
+        alt={t.alts["footer-dawn"]}
         focus={{ x: 0.5, y: 0.5 }}
         mobileFocus={{ x: 0.5, y: 0.5 }}
         fx={

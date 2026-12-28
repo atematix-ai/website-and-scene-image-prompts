@@ -8,7 +8,7 @@ import { Dust } from "./Ambient";
 export function Passage({ t }: { t: SiteCopy }) {
   return (
     <Track scene="passage" len={2.2} into="flare" revealAt={0.36} labelledBy="passage-title">
-      <Stage plate="passage" focus={{ x: 0.5, y: 0.5 }} fx={
+      <Stage plate="passage" alt={t.alts.passage} focus={{ x: 0.5, y: 0.5 }} fx={
           <>
             <Panes />
             <Dust />

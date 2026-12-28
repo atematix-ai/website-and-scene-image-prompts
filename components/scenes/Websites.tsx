@@ -154,6 +154,7 @@ export function Websites({ t }: { t: SiteCopy }) {
               <div className="wave-in">
                 <Stage
                   plate={p.plate}
+                  alt={i === active ? t.alts[p.plate] : undefined}
                   focus={{ x: 0.6, y: 0.6 }}
                   mobileFocus={{ x: 0.55, y: 0.35 }}
                   fx={WEATHER[p.slug]}
@@ -175,6 +176,7 @@ export function Websites({ t }: { t: SiteCopy }) {
         <div className="tide-in">
           <Stage
             plate="web-surface"
+            alt={t.alts["web-surface"]}
             focus={{ x: 0.58, y: 0.45 }}
             mobileFocus={{ x: 0.5, y: 0.4 }}
             fx={

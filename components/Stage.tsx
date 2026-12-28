@@ -13,12 +13,16 @@ type Focus = { x: number; y: number };
  * With motion on, both stages follow the scene's camera (--cam-s, --cam-x,
  * --cam-y on the frame) and the pointer (--px, --py), so hotspots stay
  * locked to the painting.
+ *
+ * `alt` describes the painting for people who cannot see it; without it the
+ * plate is decoration (as on a link that names its own destination).
  */
 export function Stage({
   plate,
   focus,
   mobileFocus,
   priority = false,
+  alt,
   fx,
   children,
 }: {
@@ -26,6 +30,7 @@ export function Stage({
   focus: Focus;
   mobileFocus?: Focus;
   priority?: boolean;
+  alt?: string;
   fx?: ReactNode;
   children?: ReactNode;
 }) {
@@ -36,12 +41,12 @@ export function Stage({
   });
   return (
     <>
-      <div className="stage" style={style} aria-hidden="true">
+      <div className="stage" style={style} aria-hidden={alt ? undefined : true}>
         <picture>
           <source media="(max-aspect-ratio: 1/1)" srcSet={`/scenes/${plate}-m.webp`} />
           <img
             src={`/scenes/${plate}.webp`}
-            alt=""
+            alt={alt ?? ""}
             decoding="async"
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}

@@ -62,6 +62,7 @@ export function Process({ t }: { t: SiteCopy }) {
     <Track id="process" scene="process" len={LEN} into="flare" labelledBy="process-title">
       <Stage
         plate="process-locks"
+        alt={t.alts["process-locks"]}
         focus={{ x: 0.62, y: 0.6 }}
         mobileFocus={{ x: 0.55, y: 0.5 }}
         fx={<Fog top={0.62} />}

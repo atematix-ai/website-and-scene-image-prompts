@@ -455,7 +455,10 @@ export const heroFx = {
   attach(p: Parts) {
     parts = p;
     try {
-      water = new Water(p.water, p.sky, p.ring, () => (mobileArt(p.sky) ? M.horizon : D.horizon));
+      // On a weak GPU (html.lite) the sea keeps still: its ripples are WebGL.
+      water = document.documentElement.classList.contains("lite")
+        ? null
+        : new Water(p.water, p.sky, p.ring, () => (mobileArt(p.sky) ? M.horizon : D.horizon));
     } catch {
       water = null;
     }

@@ -211,6 +211,7 @@ export function SignalDesk({ t }: { t: SiteCopy }) {
     <Track id="start" scene="start" len={2} into="dark" labelledBy="start-title">
       <Stage
         plate="contact-desk"
+        alt={t.alts["contact-desk"]}
         focus={{ x: 0.5, y: 0.82 }}
         mobileFocus={{ x: 0.5, y: 0.6 }}
         fx={
@@ -268,7 +269,7 @@ export function SignalDesk({ t }: { t: SiteCopy }) {
                   className="visually-hidden"
                 />
                 <label htmlFor={id} className="t-btn">
-                  {s.kinds[k]}
+                  <span className="dial-plate">{s.kinds[k]}</span>
                 </label>
               </span>
             );
@@ -370,6 +371,23 @@ export function SignalDesk({ t }: { t: SiteCopy }) {
         <button type="button" className="link t-btn simple-link" aria-haspopup="dialog" onClick={() => simple.current?.showModal()}>
           {s.simple}
         </button>
+        <noscript>
+          <p className="t-body nojs-contact">
+            {s.noscript.split(/(\{email\}|\{whatsapp\})/).map((part, i) =>
+              part === "{email}" ? (
+                <a key={i} className="link" href={`mailto:${company.email}`} dir="ltr">
+                  {company.email}
+                </a>
+              ) : part === "{whatsapp}" ? (
+                <a key={i} className="link" href={`https://wa.me/${company.whatsapp.number}`} rel="noopener">
+                  {t.ui.whatsapp}
+                </a>
+              ) : (
+                part
+              ),
+            )}
+          </p>
+        </noscript>
       </div>
 
       <dialog ref={simple} className="simple-form" aria-labelledby={`${uid}-simple-title`}>

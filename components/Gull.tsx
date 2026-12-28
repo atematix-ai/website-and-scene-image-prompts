@@ -30,6 +30,25 @@ export function Gull({ t }: { t: SiteCopy }) {
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
+  // A blink every few seconds while the page is alive (not paused, not
+  // hidden, motion allowed): one class for a tenth of a second.
+  useEffect(() => {
+    const root = document.documentElement;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    let off = 0;
+    const id = window.setInterval(() => {
+      const b = button.current;
+      const alive = root.classList.contains("motion-ready") || root.classList.contains("living");
+      if (!b || !alive || calm.matches || root.dataset.still || document.hidden) return;
+      b.dataset.blink = "";
+      off = window.setTimeout(() => delete b.dataset.blink, 110);
+    }, 6500);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(off);
+    };
+  }, []);
+
   useEffect(() => {
     if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
       void import("@oddbird/popover-polyfill");

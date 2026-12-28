@@ -55,9 +55,14 @@ export function Header({ t, home = false }: { t: SiteCopy; home?: boolean }) {
           <h1 id="menu-title" className="visually-hidden">
             {t.menu.title}
           </h1>
-          <button type="button" className="link t-btn menu-close" onClick={close} autoFocus>
-            {t.ui.close}
-          </button>
+          <div className="menu-top-actions">
+            {/* On phones the language switch lives here, so the header keeps
+                room for "Start a project". */}
+            <LangSwitch t={t} home={home} onGo={close} />
+            <button type="button" className="link t-btn menu-close" onClick={close} autoFocus>
+              {t.ui.close}
+            </button>
+          </div>
         </div>
 
         <ol className="menu-rows">
@@ -166,7 +171,7 @@ function sceneNow(): string | null {
 }
 
 /** AR | EN. Switching keeps the page, and on the home page the scene. */
-function LangSwitch({ t, home }: { t: SiteCopy; home: boolean }) {
+function LangSwitch({ t, home, onGo }: { t: SiteCopy; home: boolean; onGo?: () => void }) {
   const locale = useLocale();
   const pathname = usePathname();
   const other = locale === "ar" ? "en" : "ar";
@@ -185,19 +190,24 @@ function LangSwitch({ t, home }: { t: SiteCopy; home: boolean }) {
               prefetch={false}
               href={pathname}
               locale={other}
-              lang={other}
               hrefLang={other}
-              aria-label={t.ui.langSwitch}
               data-tide="self"
               onClick={(e) => {
                 if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                onGo?.();
                 // The same page in the other language, at the same scene.
                 const scene = home ? sceneNow() : null;
                 const url = new URL(e.currentTarget.href);
                 if (tideTo(url.pathname + (scene ? `#${scene}` : ""), true)) e.preventDefault();
               }}
             >
+              {/* The name starts with what is on screen ("AR"), so voice
+                  control can find it, then says the language in itself. */}
               {codes[code]}
+              <span className="visually-hidden" lang={other}>
+                {" "}
+                {t.ui.langSwitch}
+              </span>
             </Link>
           )}
         </span>
