@@ -35,6 +35,18 @@ npm run dev        # http://localhost:3000/en and /ar
 npm run build      # production build, then: npm start
 ```
 
+## Put it online (GitHub Pages)
+
+`.github/workflows/pages.yml` builds the site as static files and deploys it
+to GitHub Pages on every push to `main`. Turn Pages on once: the repository's
+Settings > Pages > Build and deployment > Source: **GitHub Actions** (Pages on
+a private repository needs a paid GitHub plan; otherwise make the repository
+public). The site is then at `https://<owner>.github.io/<repository>/`; the
+root sends visitors to `/ar/` or `/en/` by their browser's language.
+
+To build the same files locally: `node scripts/export-pages.mjs` (set
+`NAWWA_BASE_PATH` to the folder the site is served from, see the script).
+
 ## Where things are
 
 | Path | What it holds |
@@ -60,6 +72,8 @@ npm run build      # production build, then: npm start
 | `scripts/paint/` | The code that painted the stand-in scene images |
 | `scripts/export-preview.mjs` | Builds a static copy of every page into `preview/` |
 | `scripts/og-image.mjs` | Draws the share cards from the running site (needs Playwright) |
+| `scripts/export-pages.mjs`, `.github/workflows/pages.yml` | The static build for GitHub Pages, and the workflow that deploys it |
+| `lib/base.ts` | The folder the site is served from, for files in `public/` and the router |
 
 ## Scene images
 

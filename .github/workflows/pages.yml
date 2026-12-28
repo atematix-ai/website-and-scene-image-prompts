@@ -1,0 +1,52 @@
+# Builds the static site and deploys it to GitHub Pages on every push to main.
+# Needs Pages turned on once: Settings > Pages > Build and deployment >
+# Source: GitHub Actions. The address is then shown there and on each run.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The site's folder and address come from the Pages settings (a custom
+      # domain included). Until Pages is turned on, the build still runs, for
+      # the usual address, and only the deploy job fails.
+      - id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+      - run: node scripts/export-pages.mjs
+        env:
+          NAWWA_BASE_PATH: ${{ steps.pages.outcome == 'success' && steps.pages.outputs.base_path || format('/{0}', github.event.repository.name) }}
+          NAWWA_SITE_URL: ${{ steps.pages.outcome == 'success' && steps.pages.outputs.base_url || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

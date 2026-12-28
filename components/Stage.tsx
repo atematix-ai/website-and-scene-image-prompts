@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { vars } from "@/lib/hot";
+import { asset } from "@/lib/base";
 
 type Focus = { x: number; y: number };
 
@@ -43,9 +44,9 @@ export function Stage({
     <>
       <div className="stage" style={style} aria-hidden={alt ? undefined : true}>
         <picture>
-          <source media="(max-aspect-ratio: 1/1)" srcSet={`/scenes/${plate}-m.webp`} />
+          <source media="(max-aspect-ratio: 1/1)" srcSet={asset(`/scenes/${plate}-m.webp`)} />
           <img
-            src={`/scenes/${plate}.webp`}
+            src={asset(`/scenes/${plate}.webp`)}
             alt={alt ?? ""}
             decoding="async"
             loading={priority ? "eager" : "lazy"}

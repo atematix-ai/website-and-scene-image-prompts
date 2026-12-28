@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { plates } from "@/content/scenes";
 import { heroFx } from "@/lib/hero-fx";
+import { asset } from "@/lib/base";
 
 const { desktop: D, mobile: M } = plates.hero;
 
@@ -88,8 +89,8 @@ export function HeroLayers() {
           >
             {load ? (
               <picture>
-                <source media="(max-aspect-ratio: 1/1)" srcSet={`/scenes/hero-${l.name}-m.webp`} />
-                <img src={`/scenes/hero-${l.name}.webp`} alt="" decoding="async" />
+                <source media="(max-aspect-ratio: 1/1)" srcSet={asset(`/scenes/hero-${l.name}-m.webp`)} />
+                <img src={asset(`/scenes/hero-${l.name}.webp`)} alt="" decoding="async" />
               </picture>
             ) : null}
             {l.name === "ring" && load ? <canvas className="hl-panes" aria-hidden="true" /> : null}

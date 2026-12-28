@@ -46,7 +46,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const { locale } = await params;
   const t = getSite(locale);
   return {
-    metadataBase: new URL(company.url),
+    // Share cards and alternates point at the address the site is served
+    // from (NAWWA_SITE_URL, e.g. its GitHub Pages address), else its domain.
+    metadataBase: new URL(process.env.NAWWA_SITE_URL || company.url),
     title: t.meta.title,
     description: t.meta.description,
     // The site stays out of search engines until it goes live.

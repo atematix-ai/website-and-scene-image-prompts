@@ -5,14 +5,15 @@ import { Header } from "../Header";
 import { Stage } from "../Stage";
 import { Glow } from "../scenes/Ambient";
 import { PageLife } from "./PageLife";
+import { asset } from "@/lib/base";
 
 const { desktop: D, mobile: M } = plates.hero;
 
 function Layer({ name }: { name: string }) {
   return (
     <picture className={`lost-layer lost-${name}`}>
-      <source media="(max-aspect-ratio: 1/1)" srcSet={`/scenes/hero-${name}-m.webp`} />
-      <img src={`/scenes/hero-${name}.webp`} alt="" decoding="async" />
+      <source media="(max-aspect-ratio: 1/1)" srcSet={asset(`/scenes/hero-${name}-m.webp`)} />
+      <img src={asset(`/scenes/hero-${name}.webp`)} alt="" decoding="async" />
     </picture>
   );
 }

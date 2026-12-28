@@ -11,6 +11,7 @@ import { Lines } from "@/lib/lines";
 import { motion, useMotionEnabled } from "@/lib/motion";
 import { soundCue } from "@/lib/sound";
 import { veilShare } from "@/lib/film";
+import { asset } from "@/lib/base";
 import { Fog } from "./Ambient";
 
 const { desktop: D, mobile: M } = plates.process;
@@ -85,7 +86,7 @@ export function Process({ t }: { t: SiteCopy }) {
               </button>
               {i === active ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className="lock-boat desktop-only" src="/scenes/boat.webp" alt="" loading="lazy" />
+                <img className="lock-boat desktop-only" src={asset("/scenes/boat.webp")} alt="" loading="lazy" />
               ) : null}
             </div>
           );

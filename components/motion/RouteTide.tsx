@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { registerTide, tideArrived, tideTo } from "@/lib/tide";
 import { applyRootFlags } from "@/lib/root-flags";
+import { stripBase } from "@/lib/base";
 
 /**
  * Sends every link to another page of the site through the tide (lib/tide.ts).
@@ -14,7 +15,8 @@ export function RouteTide() {
   const pathname = usePathname();
 
   useEffect(() => {
-    registerTide((href, replace) => (replace ? router.replace(href) : router.push(href)));
+    // Links carry the base path; the router adds it again itself.
+    registerTide((href, replace) => (replace ? router.replace(stripBase(href)) : router.push(stripBase(href))));
     return () => registerTide(null);
   }, [router]);
 
